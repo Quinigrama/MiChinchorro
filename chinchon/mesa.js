@@ -468,7 +468,8 @@ function finPartida(titulo) {
   let h = `<div class="premio">${gano ? '🏆' : '🃏'}</div><h2>${titulo ? titulo + '<br>' : ''}${gano ? '¡Has ganado la partida!' : g ? `Gana ${g.nombre}` : 'Fin de la partida'}</h2>`;
   h += `<div class="sub">${gano ? `Te llevas todas las rayas: <b>${euros(G.bote)}</b>` : `${g ? g.nombre + ' se lleva las rayas:' : 'Rayas:'} ${euros(G.bote)}`}</div>`;
   const chf = cobroChinchon(G.res);
-  if (chf && G.res.finPartida) h += `<div class="sub">🎉 Chinchón: ${chf.quien === YO ? `cada una te paga <b>${euros(chf.precio)}</b> (+${euros(chf.precio * chf.pagan)})` : `pagas <b>${euros(chf.precio)}</b> a ${esc(G.jugadores[chf.quien].nombre)}`}</div>`;
+  if (G.bandera) h += `<div class="sub">⏱️ Sanción: una raya más (${euros(S.raya)})${G.bandera.precio ? ` y pagas <b>${euros(G.bandera.precio)}</b> a ${esc(G.jugadores[G.bandera.a].nombre)}, como en un chinchón` : ''}</div>`;
+  else if (chf && G.res.finPartida) h += `<div class="sub">🎉 Chinchón: ${chf.quien === YO ? `cada una te paga <b>${euros(chf.precio)}</b> (+${euros(chf.precio * chf.pagan)})` : `pagas <b>${euros(chf.precio)}</b> a ${esc(G.jugadores[chf.quien].nombre)}`}</div>`;
   h += `<div class="sub">${neto >= 0 ? 'Ganas' : 'Pierdes'} <b>${euros(Math.abs(neto))}</b> · Monedero: <b>${euros(saldoCuenta())}</b></div>`;
   h += G.jugadores.map(p => `<div class="fila"><div class="top"><span class="conava">${ava(p, 'peq')}${p === g ? '🏆 ' : ''}${p.nombre}</span><span class="suma">${p === g ? pts(p.puntos) + (p.rayas ? ' · ' + p.rayas + (p.rayas === 1 ? ' raya' : ' rayas') : '') : (p.rayas === 1 ? '1 raya' : p.rayas + ' rayas') + ' · ' + euros(p.rayas * S.raya)}</span></div></div>`).join('');
   if (ONLINE) {

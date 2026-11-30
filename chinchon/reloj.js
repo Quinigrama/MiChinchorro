@@ -1,5 +1,5 @@
 // Mi Chinchorro — ⏱️ partida rápida: reloj para tu turno y rivales «relámpago»
-// Ajustes → «Partida rápida ⏱️»: No / 8 s por turno / 5 s por turno / ♟️ ajedrez (2 min + 2 s por turno).
+// Ajustes → «Partida rápida ⏱️»: No / 8 s por turno / 5 s por turno / ♟️ ajedrez (2 min + 2 s por turno; si se acaba, pierdes la partida).
 // Solo jugando en tu móvil (en mesas online no hay reloj).
 // Si se te acaba el tiempo: si no has robado, robas del mazo; luego se tira la carta que acabas de robar
 // (si la cogiste del montón, tu carta suelta más alta).
@@ -106,9 +106,28 @@ function relojParar(guardarBanco = true) {
   relojFin = 0;
   if (relojModo() === 'ajedrez') relojMostrarQuieto(); else relojOcultar();
 }
-// Se acabó el tiempo: juega por ti lo más neutro
+// Modo ajedrez: si se te acaba el banco de tiempo, «se te cae la bandera» y pierdes la partida, como en el ajedrez.
+// Sanción (idea de Rober, 30/11/2026): te apuntas una raya más (va al bote, con las que ya tenías) y pagas lo mismo
+// que cuando te hacen chinchón (precioChinchon) a quien gana, que es la rival que menos puntos tiene.
+function caerBandera() {
+  if (!G || G.terminada) return;
+  relojParar(false); relojOcultar();
+  const yo = G.jugadores[YO], r2 = x => Math.round(x * 100) / 100;
+  yo.rayas++; G.bote = r2(G.bote + S.raya);
+  CART.saldo = r2(CART.saldo - S.raya); EST.rayas++;
+  const otras = activos().filter(i => i !== YO), cand = otras.length ? otras : G.jugadores.map((p, i) => i).filter(i => i !== YO);
+  const g = cand.reduce((a, b) => G.jugadores[b].puntos < G.jugadores[a].puntos ? b : a, cand[0]);
+  const precio = S.precioChinchon ?? 1;
+  if (precio) { chinchonNeto = r2(chinchonNeto - precio); CART.saldo = r2(CART.saldo - precio); EST.euros = r2(EST.euros - precio); }
+  guardarCartera(); guardarEst();
+  yo.fuera = true; G.ganador = g; G.bandera = { precio, a: g };
+  EST.relojAgotados = (EST.relojAgotados || 0) + 1;
+  sonar('raya'); vibrar('turno');
+  finPartida('♟️ ¡Se te cayó la bandera!');
+}
+// Se acabó el tiempo: juega por ti lo más neutro (en modo ajedrez, pierdes la partida)
 async function relojAgotado(t) {
-  if (relojModo() === 'ajedrez' && G) G.relojBanco = 0;
+  if (relojModo() === 'ajedrez' && G) { G.relojBanco = 0; return caerBandera(); }
   aviso('⏱️ ¡Se acabó tu tiempo!');
   for (let k = 0; k < 30 && G && !miTurno(); k++) { await new Promise(r => setTimeout(r, 150)); if (!G || G.terminada || G.turno !== YO) return; }
   if (!G || G.terminada || !miTurno()) return;
