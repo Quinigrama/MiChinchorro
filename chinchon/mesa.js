@@ -452,6 +452,20 @@ function trasResultado(res) {
   empezarMano();
   reacciones(res);
 }
+// Frases de broma cuando el monedero está en números rojos (idea de Rober, 05/12/2026): cuanto más debes, más gordo lo empeñado.
+const FRASES_FIADO = [
+  [0, ['Estás jugando fiado 😅', 'Apúntamelo en la cuenta, que mañana pago 📝', 'La casa te fía… de momento 🧐', 'Hoy pagas con una sonrisa 😁']],
+  [-3, ['Has empeñado el reloj del abuelo ⌚', 'Te has vendido la bici 🚲', 'Te han embargado la tele 📺', 'Has dejado el móvil en prenda 📱']],
+  [-10, ['Has hipotecado el coche 🚗', 'Ya vas al bar andando: el coche es del banco 🚶', 'Has empeñado las joyas de la familia 💍', 'Te han quitado hasta la moto 🛵']],
+  [-25, ['Has hipotecado la casa 🏠', 'El del banco ya te llama por tu nombre 📞', 'Duermes en el sofá… de la vecina 🛋️', 'Has empeñado el piso de la playa 🏖️']],
+  [-50, ['Has vendido hasta la baraja 🃏', 'Ya no te queda ni la mesa camilla 🪑', 'Juegas con cartas prestadas 🙈', 'El banco te ha puesto una estatua en la puerta 🏦']],
+];
+function fraseFiado(saldo) {
+  if (!(saldo < 0)) return '';
+  let lista = FRASES_FIADO[0][1];
+  for (const [desde, l] of FRASES_FIADO) if (saldo < desde) lista = l;
+  return lista[Math.floor(Math.random() * lista.length)];
+}
 function finPartida(titulo) {
   token++;
   G.terminada = true; borrarGuardada();
@@ -471,6 +485,7 @@ function finPartida(titulo) {
   if (G.bandera) h += `<div class="sub">⏱️ Sanción: una raya más (${euros(S.raya)})${G.bandera.precio ? ` y pagas <b>${euros(G.bandera.precio)}</b> a ${esc(G.jugadores[G.bandera.a].nombre)}, como en un chinchón` : ''}</div>`;
   else if (chf && G.res.finPartida) h += `<div class="sub">🎉 Chinchón: ${chf.quien === YO ? `cada una te paga <b>${euros(chf.precio)}</b> (+${euros(chf.precio * chf.pagan)})` : `pagas <b>${euros(chf.precio)}</b> a ${esc(G.jugadores[chf.quien].nombre)}`}</div>`;
   h += `<div class="sub">${neto >= 0 ? 'Ganas' : 'Pierdes'} <b>${euros(Math.abs(neto))}</b> · Monedero: <b>${euros(saldoCuenta())}</b></div>`;
+  { const fz = fraseFiado(saldoCuenta()); if (fz) h += `<div class="sub" style="color:#ffb4a6">${fz}</div>`; }
   h += G.jugadores.map(p => `<div class="fila"><div class="top"><span class="conava">${ava(p, 'peq')}${p === g ? '🏆 ' : ''}${p.nombre}</span><span class="suma">${p === g ? pts(p.puntos) + (p.rayas ? ' · ' + p.rayas + (p.rayas === 1 ? ' raya' : ' rayas') : '') : (p.rayas === 1 ? '1 raya' : p.rayas + ' rayas') + ' · ' + euros(p.rayas * S.raya)}</span></div></div>`).join('');
   if (ONLINE) {
     if (ONLINE.rol === 'anfitrion') { pubOnline([{ t: 'fin' }], { estado: 'fin' }); guardarNube(true); }

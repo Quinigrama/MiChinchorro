@@ -1,11 +1,16 @@
 // Mi Chinchorro — ⏱️ partida rápida: reloj para tu turno y rivales «relámpago»
-// Ajustes → «Partida rápida ⏱️»: No / 8 s por turno / 5 s por turno / ♟️ ajedrez (2 min + 2 s por turno; si se acaba, pierdes la partida).
+// Ajustes → «Partida rápida ⏱️»: No / 8 s por turno / 5 s por turno / ♟️ ajedrez (2 min + 2 s por turno; si se acaba, pierdes la partida)
+// / ⚡ relámpago (2 min para toda la partida, sin incremento; si se acaba, pierdes). Relámpago añadido el 05/12/2026 a prueba:
+// para quitarlo basta con borrar su opción en chinchon/ajustes.js.
 // Solo jugando en tu móvil (en mesas online no hay reloj).
 // Si se te acaba el tiempo: si no has robado, robas del mazo; luego se tira la carta que acabas de robar
 // (si la cogiste del montón, tu carta suelta más alta).
 
 const RELOJ_BANCO = 120, RELOJ_INC = 2;
-function relojModo() { return (!ONLINE && S.reloj) ? S.reloj : 0; }      // 0 | 8 | 5 | 'ajedrez'
+function relojModo() { return (!ONLINE && S.reloj) ? S.reloj : 0; }      // 0 | 8 | 5 | 'ajedrez' | 'bala'
+// Modos con banco de tiempo para toda la partida (si se acaba, se cae la bandera)
+function relojBancoModo(m = relojModo()) { return m === 'ajedrez' || m === 'bala'; }
+function relojIcono(m = relojModo()) { return m === 'bala' ? '⚡' : '♟️'; }
 function relampago() { return !!relojModo(); }
 
 let relojT = null, relojFin = 0, relojTurno = null, relojTick = 0;
@@ -50,12 +55,12 @@ function relojColocar() {
 }
 // Modo ajedrez: mientras juegan las demás, tu reloj se ve quieto (y un poco apagado) con lo que te queda
 function relojMostrarQuieto() {
-  if (relojModo() !== 'ajedrez' || !G || G.terminada || relojT) return;
+  if (!relojBancoModo() || !G || G.terminada || relojT) return;
   const msj = document.getElementById('mensaje');
   if (!msj || !msj.offsetParent) return relojOcultar();          // no estás en la mesa
   const caja = relojCaja(), seg = G.relojBanco == null ? RELOJ_BANCO : G.relojBanco;
   caja.style.display = 'block'; caja.style.opacity = '0.6';
-  document.getElementById('relojIco').textContent = '♟️';
+  document.getElementById('relojIco').textContent = relojIcono();
   document.getElementById('relojNum').textContent = relojFmt(seg);
   const b = document.getElementById('relojBarra'); b.style.width = Math.min(100, 100 * seg / RELOJ_BANCO) + '%'; b.style.background = '#9e9e9e';
   relojColocar();
@@ -63,7 +68,7 @@ function relojMostrarQuieto() {
 // Vigía: muestra u oculta el reloj quieto según dónde estés (mesa, menú, fin de partida)
 setInterval(() => {
   if (relojT) return;
-  if (relojModo() === 'ajedrez' && G && !G.terminada) relojMostrarQuieto(); else relojOcultar();
+  if (relojBancoModo() && G && !G.terminada) relojMostrarQuieto(); else relojOcultar();
 }, 400);
 
 // Empieza tu turno (lo llama avanzar)
@@ -72,18 +77,18 @@ function relojEmpezar(t) {
   const m = relojModo();
   if (!m || !G || G.terminada) return relojOcultar();
   let seg;
-  if (m === 'ajedrez') {
+  if (relojBancoModo(m)) {
     if (G.relojBanco == null) G.relojBanco = RELOJ_BANCO;
-    G.relojBanco += RELOJ_INC;                       // incremento por jugada, como en el ajedrez
+    if (m === 'ajedrez') G.relojBanco += RELOJ_INC;  // incremento por jugada, como en el ajedrez (en relámpago, ninguno)
     seg = G.relojBanco;
   } else seg = +m;
   relojTurno = t; relojFin = performance.now() + seg * 1000; relojTick = 0;
-  const total = m === 'ajedrez' ? Math.max(seg, 30) : seg;
+  const total = relojBancoModo(m) ? Math.max(seg, 30) : seg;
   const caja = relojCaja(); caja.style.display = 'block'; caja.style.opacity = '1';
   const pintarR = () => {
     const quedan = Math.max(0, (relojFin - performance.now()) / 1000);
-    const txt = m === 'ajedrez' ? relojFmt(quedan) : `${Math.ceil(quedan)} s`;
-    document.getElementById('relojIco').textContent = m === 'ajedrez' ? '♟️' : '⏱️';
+    const txt = relojBancoModo(m) ? relojFmt(quedan) : `${Math.ceil(quedan)} s`;
+    document.getElementById('relojIco').textContent = relojBancoModo(m) ? relojIcono(m) : '⏱️';
     document.getElementById('relojNum').textContent = txt;
     relojColocar();   // pegado a la esquina del mensaje «Te toca…», que es donde miras en tu turno
     const b = document.getElementById('relojBarra');
@@ -102,9 +107,9 @@ function relojEmpezar(t) {
 // Termina tu turno (lo llaman tirarYo y cerrarYo): en modo ajedrez se guarda lo que te quedaba
 function relojParar(guardarBanco = true) {
   if (relojT) { clearInterval(relojT); relojT = null; }
-  if (guardarBanco && relojModo() === 'ajedrez' && G && relojFin) G.relojBanco = Math.max(0, (relojFin - performance.now()) / 1000);
+  if (guardarBanco && relojBancoModo() && G && relojFin) G.relojBanco = Math.max(0, (relojFin - performance.now()) / 1000);
   relojFin = 0;
-  if (relojModo() === 'ajedrez') relojMostrarQuieto(); else relojOcultar();
+  if (relojBancoModo()) relojMostrarQuieto(); else relojOcultar();
 }
 // Modo ajedrez: si se te acaba el banco de tiempo, «se te cae la bandera» y pierdes la partida, como en el ajedrez.
 // Sanción (idea de Rober, 30/11/2026): te apuntas una raya más (va al bote, con las que ya tenías) y pagas lo mismo
@@ -123,11 +128,11 @@ function caerBandera() {
   yo.fuera = true; G.ganador = g; G.bandera = { precio, a: g };
   EST.relojAgotados = (EST.relojAgotados || 0) + 1;
   sonar('raya'); vibrar('turno');
-  finPartida('♟️ ¡Se te cayó la bandera!');
+  finPartida(`${relojIcono()} ¡Se te cayó la bandera!`);
 }
 // Se acabó el tiempo: juega por ti lo más neutro (en modo ajedrez, pierdes la partida)
 async function relojAgotado(t) {
-  if (relojModo() === 'ajedrez' && G) { G.relojBanco = 0; return caerBandera(); }
+  if (relojBancoModo() && G) { G.relojBanco = 0; return caerBandera(); }
   aviso('⏱️ ¡Se acabó tu tiempo!');
   for (let k = 0; k < 30 && G && !miTurno(); k++) { await new Promise(r => setTimeout(r, 150)); if (!G || G.terminada || G.turno !== YO) return; }
   if (!G || G.terminada || !miTurno()) return;
