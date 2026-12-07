@@ -7,7 +7,8 @@
 const ESTILOS = [
   { t: 'Años 60', p: { tag: '60s' } }, { t: 'Años 70', p: { tag: '70s' } }, { t: 'Años 80', p: { tag: '80s' } },
   { t: 'En español', p: { language: 'spanish' } }, { t: 'Flamenco', p: { tag: 'flamenco' } }, { t: 'Boleros', p: { tag: 'bolero' } },
-  { t: 'Clásica', p: { tag: 'classical' } }, { t: 'Jazz', p: { tag: 'jazz' } }
+  { t: 'Clásica', p: { tag: 'classical' } }, { t: 'Jazz', p: { tag: 'jazz' } },
+  { t: 'Techno', p: { tag: 'techno' } }, { t: 'Eurodance', p: { tag: 'eurodance' } }, { t: 'Chillout', p: { tag: 'chillout' } }
 ];
 const RADIO = { audio: null, sonando: false, baja: false };
 function prefRadio() { return Object.assign({ vol: 0.5, n: '', url: null, on: false, fav: [], cache: {} }, PREF.radio || {}); }
