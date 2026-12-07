@@ -2,13 +2,15 @@
 // (troceado del antiguo index.html: se carga en el mismo orden que antes, ver index.html)
 
 /* ---------- Radio: emisoras por internet mientras se juega ---------- */
-const EMISORAS = [
-  { n: 'Sol Radio Madrid', d: 'Música en español de los 60 a hoy · Madrid 99.8', url: 'https://azura.abcorp.es/radio/8220/solradio' },
-  { n: 'Flamenco FM', d: 'Flamenco · 128 kbps', q: 'Flamenco FM', kbps: 128 },
-  { n: 'Jazz Radio', d: 'Jazz y soul · Francia', q: 'Jazz Radio' }
+// Sin emisoras fijas (07/12/2026, pensando en publicar la app): la app no elige ni promociona ninguna emisora.
+// Cada uno busca la suya por nombre o por estilo en el directorio libre Radio Browser y la guarda en ⭐ favoritas.
+const ESTILOS = [
+  { t: 'Años 60', p: { tag: '60s' } }, { t: 'Años 70', p: { tag: '70s' } }, { t: 'Años 80', p: { tag: '80s' } },
+  { t: 'En español', p: { language: 'spanish' } }, { t: 'Flamenco', p: { tag: 'flamenco' } }, { t: 'Boleros', p: { tag: 'bolero' } },
+  { t: 'Clásica', p: { tag: 'classical' } }, { t: 'Jazz', p: { tag: 'jazz' } }
 ];
 const RADIO = { audio: null, sonando: false, baja: false };
-function prefRadio() { return Object.assign({ vol: 0.5, n: EMISORAS[0].n, url: EMISORAS[0].url, on: false, fav: [], cache: {} }, PREF.radio || {}); }
+function prefRadio() { return Object.assign({ vol: 0.5, n: '', url: null, on: false, fav: [], cache: {} }, PREF.radio || {}); }
 function guardarRadio(o) { PREF.radio = Object.assign(prefRadio(), o); LS.set('mc-ajustes2', PREF); }
 function volRadio() { if (RADIO.audio) RADIO.audio.volume = Math.max(0, Math.min(1, prefRadio().vol * (RADIO.baja ? 0.3 : 1))); }
 function pintarBotonRadio() { const b = $('bRadio'); if (b) b.classList.toggle('suena', RADIO.sonando); }
@@ -19,18 +21,20 @@ function alternarFav(e) {
   const fav = esFav(e) ? pr.fav.filter(f => !(claveEm(f) === claveEm(e) || (f.n === e.n && f.q && e.q))) : pr.fav.concat([{ n: e.n, d: e.d || '', url: e.url || null, q: e.q || null, kbps: e.kbps || null }]);
   guardarRadio({ fav });
 }
-// busca la emisión en el directorio libre Radio Browser (solo emisiones seguras https)
+// busca emisoras en el directorio libre Radio Browser (solo emisiones seguras https); q = nombre o { tag | language }
 const normR = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 async function buscarEmisoras(q, n = 15, kbps) {
+  const filtro = typeof q === 'string' ? { name: q } : q;
+  const params = Object.entries(filtro).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
   const servs = ['all.api.radio-browser.info', 'de1.api.radio-browser.info', 'fi1.api.radio-browser.info'];
   for (const h of servs) {
     try {
-      const r = await fetch(`https://${h}/json/stations/search?name=${encodeURIComponent(q)}&hidebroken=true&order=clickcount&reverse=true&limit=60`);
+      const r = await fetch(`https://${h}/json/stations/search?${params}&hidebroken=true&order=clickcount&reverse=true&limit=60`);
       if (!r.ok) continue;
       let l = (await r.json()).filter(e => /^https:/.test(e.url_resolved || '') && /mp3|aac|ogg|^$/i.test(e.codec || '') && e.lastcheckok !== 0);
       // primero las que se llaman justo así; luego las que tienen la calidad pedida
-      const nq = normR(q);
-      const nota = e => (normR(e.name) === nq ? 4 : normR(e.name).startsWith(nq) ? 2 : 0) + (kbps && +e.bitrate === kbps ? 1 : 0);
+      const nq = normR(filtro.name || '');
+      const nota = e => (nq && normR(e.name) === nq ? 4 : nq && normR(e.name).startsWith(nq) ? 2 : 0) + (kbps && +e.bitrate === kbps ? 1 : 0);
       l = l.map((e, k) => ({ e, k, v: nota(e) })).sort((a, b) => b.v - a.v || a.k - b.k).map(x => x.e);
       return l.slice(0, n).map(e => ({ n: e.name.trim(), d: [e.country, e.tags && e.tags.split(',').slice(0, 3).join(', '), e.bitrate ? e.bitrate + ' kbps' : ''].filter(Boolean).join(' · '), url: e.url_resolved }));
     } catch (e) {}
@@ -89,7 +93,7 @@ function pararRadio() { radioTurno++; if (RADIO.audio) { RADIO.audio.pause(); RA
 function panelRadio(lista, titulo) {
   const pr = prefRadio();
   const favs = lista ? [] : pr.fav;
-  const sugeridas = lista || EMISORAS.filter(e => !esFav(e));
+  const sugeridas = lista || [];
   const items = favs.concat(sugeridas);
   const fila = (e, k) => {
     const activa = RADIO.sonando && pr.n === e.n;
@@ -99,17 +103,25 @@ function panelRadio(lista, titulo) {
   ventana(`<h2>📻 ${titulo || 'Música mientras jugáis'}</h2>
     <div class="sub" style="font-size:14px">Radio por internet: gasta datos (unos 40 MB por hora). Mejor con wifi. Toca ☆ para guardar una emisora en tus favoritas.</div>
     ${favs.length ? '<div class="sub" style="text-align:left;margin:8px 0 4px">⭐ Tus favoritas</div>' + favs.map((e, k) => fila(e, k)).join('') : ''}
-    ${!lista && favs.length && sugeridas.length ? '<div class="sub" style="text-align:left;margin:10px 0 4px">Otras emisoras</div>' : ''}
     ${sugeridas.map((e, k) => fila(e, favs.length + k)).join('')}
+    ${lista ? '' : `<div class="sub" style="text-align:left;margin:10px 0 4px">${favs.length ? 'Buscar más por estilo' : 'Elige un estilo o busca tu emisora por su nombre'}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${ESTILOS.map((x, k) => `<button class="radioBtn" data-estilo="${k}" style="font-size:15px;padding:8px 12px">${x.t}</button>`).join('')}</div>`}
     <div class="sub" style="text-align:left;margin:10px 0 4px">Volumen</div>
     <input type="range" id="volRadio" min="0" max="100" value="${Math.round(pr.vol * 100)}" style="width:100%">
-    <div style="display:flex;gap:8px;margin-top:12px"><input class="inpnom" id="qRadio" placeholder="Buscar otra emisora…" autocomplete="off"><button class="radioBtn" id="bBuscarRadio">🔍</button></div>`,
+    <div style="display:flex;gap:8px;margin-top:12px"><input class="inpnom" id="qRadio" placeholder="Nombre de la emisora…" autocomplete="off"><button class="radioBtn" id="bBuscarRadio">🔍</button></div>`,
     [RADIO.sonando ? { t: '⏹ Apagar la radio', f: pararRadio } : null, lista ? { t: '⬅ Volver', f: () => setTimeout(() => panelRadio(), 0) } : null, { t: 'Cerrar', clase: 'no' }].filter(Boolean));
   document.querySelectorAll('.emisora').forEach(b => b.onclick = () => { $('velo').classList.add('oculto'); sonarEmisora(items[+b.dataset.k]); });
   document.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => {
     const e = items[+b.dataset.fav]; const era = esFav(e); alternarFav(e);
     aviso(era ? `Quitada de favoritas: ${e.n}` : `⭐ ${e.n} guardada en favoritas`);
     panelRadio(lista, titulo);
+  });
+  document.querySelectorAll('[data-estilo]').forEach(b => b.onclick = async () => {
+    const x = ESTILOS[+b.dataset.estilo]; b.textContent = '⏳';
+    const l = await buscarEmisoras(x.p, 20);
+    if (!l) { b.textContent = x.t; return aviso('Sin conexión ahora mismo 📵'); }
+    if (!l.length) { b.textContent = x.t; return aviso('No he encontrado emisoras de ese estilo'); }
+    panelRadio(l, x.t);
   });
   $('volRadio').oninput = e => { guardarRadio({ vol: e.target.value / 100 }); volRadio(); };
   const buscar = async () => {
