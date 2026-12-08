@@ -30,11 +30,14 @@ const guardarCartera = () => LS.set('mc-cartera', CART);
 /* ---------- Dibujar cartas ---------- */
 function htmlCarta(c, extra = '') {
   if (!c) return '<div class="vacio"></div>';
-  if (c.j && PREF.naipes === 'castellana') return `<div class="carta foto comodin ${extra}" data-id="${c.id}" aria-label="Comodín"><img src="naipes-castellana/comodin.svg" alt="Comodín" draggable="false"></div>`;
+  if (c.j && (PREF.naipes === 'castellana' || PREF.naipes === 'grabado')) return `<div class="carta foto comodin ${extra}" data-id="${c.id}" aria-label="Comodín"><img src="naipes-castellana/comodin.svg" alt="Comodín" draggable="false"></div>`;
   if (c.j) return `<div class="carta comodin ${extra}" data-id="${c.id}"><div class="jk">🃏<small>COMODÍN</small></div></div>`;
   const p = PALOS[c.s], fig = { 10: 'SOTA', 11: 'CABALLO', 12: 'REY' }[c.r];
   if (PREF.naipes === 'castellana')
     return `<div class="carta foto c-${p} ${extra}" data-id="${c.id}" aria-label="${nombreCarta(c)}"><img src="naipes-castellana/${String(c.r).padStart(2, '0')}${LETRA[c.s]}.svg" alt="" draggable="false">${PREF.indices ? `<span class="indice">${c.r}</span>` : ''}</div>`;
+  // Baraja «Clásica» propia (08/12/2026): figuras y palos hechos con Gemini, estilo grabado antiguo, montados en naipes-grabado/
+  if (PREF.naipes === 'grabado')
+    return `<div class="carta foto c-${p} ${extra}" data-id="${c.id}" aria-label="${nombreCarta(c)}"><img src="naipes-grabado/${String(c.r).padStart(2, '0')}${LETRA[c.s]}.webp" alt="" draggable="false">${PREF.indices ? `<span class="indice">${c.r}</span>` : ''}</div>`;
   if (PREF.naipes === 'clasicas')
     return `<div class="carta foto c-${p} ${extra}" data-id="${c.id}" aria-label="${nombreCarta(c)}"><img src="naipes/${String(c.r).padStart(2, '0')}${LETRA[c.s]}.jpg" alt="" draggable="false">${PREF.indices ? `<span class="indice">${c.r}</span>` : ''}</div>`;
   return `<div class="carta c-${p} ${fig ? 'fig' : ''} ${extra}" data-id="${c.id}" aria-label="${nombreCarta(c)}">
