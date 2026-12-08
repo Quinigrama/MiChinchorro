@@ -30,7 +30,8 @@ const guardarCartera = () => LS.set('mc-cartera', CART);
 /* ---------- Dibujar cartas ---------- */
 function htmlCarta(c, extra = '') {
   if (!c) return '<div class="vacio"></div>';
-  if (c.j && (PREF.naipes === 'castellana' || PREF.naipes === 'grabado')) return `<div class="carta foto comodin ${extra}" data-id="${c.id}" aria-label="Comodín"><img src="naipes-castellana/comodin.svg" alt="Comodín" draggable="false"></div>`;
+  if (c.j && PREF.naipes === 'grabado') return `<div class="carta foto comodin ${extra}" data-id="${c.id}" aria-label="Comodín"><img src="naipes-grabado/comodin.webp" alt="Comodín" draggable="false"></div>`;
+  if (c.j && PREF.naipes === 'castellana') return `<div class="carta foto comodin ${extra}" data-id="${c.id}" aria-label="Comodín"><img src="naipes-castellana/comodin.svg" alt="Comodín" draggable="false"></div>`;
   if (c.j) return `<div class="carta comodin ${extra}" data-id="${c.id}"><div class="jk">🃏<small>COMODÍN</small></div></div>`;
   const p = PALOS[c.s], fig = { 10: 'SOTA', 11: 'CABALLO', 12: 'REY' }[c.r];
   if (PREF.naipes === 'castellana')
