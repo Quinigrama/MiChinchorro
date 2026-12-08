@@ -72,7 +72,14 @@ async function pintarRecords() {
   const ligaGlobal = gente ? `<div class="grupo"><h3>🌍 Liga global de niveles</h3>${pintarLiga(g, { yo: `🙋 Personas (${gente})` })}</div>` : '';
   const medalla = k => ['🥇', '🥈', '🥉'][k] || (k + 1) + '.';
   const etiqueta = f => recOrden === 'pct' ? f.pct + ' %' : recOrden === 'rayas' ? `${media(f.e.rayas, f.e.partidas)} por partida` : val(f);
-  lista.innerHTML = ligaGlobal + filas.slice(0, 50).map((f, k) => `<div class="recfila ${f.id === yo ? 'mia' : ''}">
+  // 🎯 Jugadores: contador anónimo (comun/contador.js)
+  let jug = '';
+  try {
+    const c = await window.Contador.leer(), n = o => o.tg + o.web;
+    jug = `<div class="grupo"><h3>🎯 Jugadores</h3><div>Hoy: <b>${n(c.hoy)}</b> · Últimos 7 días: <b>${n(c.semana)}</b> · Desde el principio: <b>${n(c.total)}</b></div>
+      <div class="nota">De ellos, desde Telegram: hoy ${c.hoy.tg}, en 7 días ${c.semana.tg}, en total ${c.total.tg}. Cada móvil cuenta una vez al día; «7 días» suma los de cada día.</div></div>`;
+  } catch (e) {}
+  lista.innerHTML = jug + ligaGlobal + filas.slice(0, 50).map((f, k) => `<div class="recfila ${f.id === yo ? 'mia' : ''}">
       <span class="pos">${medalla(k)}</span><span class="avatar">${conInicial(f.nombre, () => avatarSVG(f.avatar))}</span>
       <span class="rnom">${esc(f.nombre || 'Sin nombre')}<small>${f.e.partidas} partidas · ${f.e.ganadas} ganadas</small></span>
       <b class="rval">${etiqueta(f)}</b></div>`).join('')
