@@ -2,7 +2,8 @@
 // (troceado del antiguo index.html: se carga en el mismo orden que antes, ver index.html)
 
 /* ---------- Nube: Google + récords (solo en la web publicada) ---------- */
-const NUBE_OK = /(^|\.)quinigrama\.github\.io$/.test(location.hostname) || location.hostname === 'localhost' || window.__nubePrueba;
+// Dentro de Telegram no hay cuenta de Google (Google no deja iniciar sesión en su navegador interno): ver comun/telegram.js
+const NUBE_OK = !EN_TELEGRAM && (/(^|\.)quinigrama\.github\.io$/.test(location.hostname) || location.hostname === 'localhost' || window.__nubePrueba);
 function datosNube() {
   const e = EST;
   return { nombre: (PREF.nombre || 'Sin nombre').slice(0, 24), avatar: miAvatar(),
