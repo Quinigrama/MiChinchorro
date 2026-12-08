@@ -82,7 +82,7 @@ function pintarAjustes() {
       const muestra = [{ s: 0, r: 1 }, { s: 1, r: 12 }, { s: 2, r: 7 }];
       const opcion = (v, l) => { const g = PREF.naipes; PREF.naipes = v; const cs = muestra.map(c => htmlCarta(c)).join(''); PREF.naipes = g;
         return `<button data-k="naipes" data-v='"${v}"' aria-pressed="${PREF.naipes === v}" class="naipe"><span class="trio">${cs}</span>${l}</button>`; };
-      h += `<div class="seg">${opcion('clasicas', 'Clásicos')}${opcion('castellana', 'Castellana')}${opcion('dibujadas', 'Sencillos')}</div></div>`;
+      h += `<div class="seg">${opcion('castellana', 'Castellana')}${opcion('dibujadas', 'Sencillos')}</div></div>`;
       continue;
     }
     if (o.txt) h += `<input data-k="${o.k}" value="${String(PREF[o.k]).replace(/"/g, '&quot;')}">`;
