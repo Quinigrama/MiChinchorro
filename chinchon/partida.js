@@ -219,6 +219,7 @@ function avanzar() {
   const pt = G.jugadores[G.turno];
   if (pt.remoto && !pt.ausente) { mensaje(`Le toca a ${pt.nombre}… 📱`); esperarRemoto(t); return; }
   if (G.jugadores[G.turno].humano) {
+    apartarBocadillos();
     if (G.fase === 'robar') { mensaje('Te toca: coge del mazo o del montón 👇', true); vibrar('turno'); }
     else mensaje('Arrastra al montón la carta que tiras', true);
     relojEmpezar(t);

@@ -81,9 +81,22 @@ function bocadillo(i, f) {
   const left = Math.max(8, Math.min(window.innerWidth - bw - 8, cx - bw / 2));
   b.style.left = left + 'px'; b.style.top = (r.bottom + 10) + 'px';
   b.style.setProperty('--fl', (cx - left) + 'px');
-  setTimeout(() => b.classList.add('fuera'), 2900);
-  setTimeout(() => b.remove(), 3300);
+  // Que no tape el mazo ni el montón (08/12/2026, idea de Rober): si los pisa, sube a la fila de las rivales
+  const mesa = document.querySelector('#juego .mesa'), m = mesa && mesa.getBoundingClientRect();
+  if (m && m.height && r.bottom + 10 + b.offsetHeight > m.top) {
+    b.style.top = Math.max(4, Math.min(r.bottom + 10, m.top - b.offsetHeight - 6)) + 'px';
+    if (r.bottom + 10 + b.offsetHeight > m.top) b.classList.add('sinflecha');   // ya no sale justo debajo de quien habla
+    if (b.getBoundingClientRect().bottom > m.top) b.classList.add('tenue');     // pantalla muy pequeña: casi transparente
+  }
+  const dura = relampago() ? 2000 : 2900;              // en partida rápida, menos rato en pantalla
+  setTimeout(() => b.classList.add('fuera'), dura);
+  setTimeout(() => b.remove(), dura + 400);
   return true;
+}
+// Cuando te toca, se apartan las viñetas que aún tapen la mesa
+function apartarBocadillos() {
+  const mesa = document.querySelector('#juego .mesa'), m = mesa && mesa.getBoundingClientRect(); if (!m) return;
+  document.querySelectorAll('.bocadillo').forEach(b => { const r = b.getBoundingClientRect(); if (r.bottom > m.top && r.top < m.bottom) { b.classList.add('fuera'); setTimeout(() => b.remove(), 400); } });
 }
 function alguna(tipo, vars, forzar) { const r = rivalesActivos(); if (r.length) return decir(r[Math.floor(Math.random() * r.length)], tipo, vars, forzar); }
 // Tras una mano: rayas, quién va ganando y quién va justa
