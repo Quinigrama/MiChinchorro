@@ -15,7 +15,7 @@ const LS = {
 const euros = x => (Math.round(x * 100) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 let PREF = Object.assign({}, DEF, LS.get('mc-ajustes2', {}));
 // Baraja «Clásicos» oculta (08/12/2026): sus imágenes no son nuestras y la app va a ser pública. Quien la tuviera pasa a la Castellana.
-if (PREF.naipes === 'clasicas') PREF.naipes = 'castellana';
+if (PREF.naipes === 'clasicas') PREF.naipes = 'grabado';   // (antes iba a la Castellana; desde el 09/12 la Clásica es la propia)
 // La Clásica pasa a ser la baraja por defecto (08/12/2026): se pone una vez a todos; quien quiera puede volver a la Castellana en Ajustes.
 if (!LS.get('mc-naipes-clasica', false)) { PREF.naipes = 'grabado'; LS.set('mc-ajustes2', PREF); LS.set('mc-naipes-clasica', true); }
 let INVITA = (() => {
