@@ -79,11 +79,13 @@ async function pintarRecords() {
     jug = `<div class="grupo"><h3>🎯 Jugadores</h3><div>Hoy: <b>${n(c.hoy)}</b> · Últimos 7 días: <b>${n(c.semana)}</b> · Desde el principio: <b>${n(c.total)}</b></div>
       <div class="nota">De ellos, desde Telegram: hoy ${c.hoy.tg}, en 7 días ${c.semana.tg}, en total ${c.total.tg}. Cada móvil cuenta una vez al día; «7 días» suma los de cada día.</div></div>`;
   } catch (e) {}
-  lista.innerHTML = jug + ligaGlobal + filas.slice(0, 50).map((f, k) => `<div class="recfila ${f.id === yo ? 'mia' : ''}">
+  // La liga global va debajo de los jugadores (09/12/2026): arriba lo que interesa a todos, abajo los datos para afinar los niveles
+  lista.innerHTML = jug + filas.slice(0, 50).map((f, k) => `<div class="recfila ${f.id === yo ? 'mia' : ''}">
       <span class="pos">${medalla(k)}</span><span class="avatar">${conInicial(f.nombre, () => avatarSVG(f.avatar))}</span>
       <span class="rnom">${esc(f.nombre || 'Sin nombre')}<small>${f.e.partidas} partidas · ${f.e.ganadas} ganadas</small></span>
       <b class="rval">${etiqueta(f)}</b></div>`).join('')
-    + (asc ? '<div class="nota">En rayas gana quien menos paga por partida 😉</div>' : '');
+    + (asc ? '<div class="nota">En rayas gana quien menos paga por partida 😉</div>' : '')
+    + (ligaGlobal ? '<div style="height:14px"></div>' + ligaGlobal : '');
 }
 pintarNube();
 
