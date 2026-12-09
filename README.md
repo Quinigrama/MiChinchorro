@@ -24,3 +24,7 @@ El **chinchón** (o chinchorro) de toda la vida, con baraja española, para juga
 En **Ajustes → Naipes** se elige entre:
 - **Clásicos**: la baraja española de siempre (carpeta `naipes/`, archivos `01o.jpg` … `12b.jpg`: o = oros, c = copas, e = espadas, b = bastos), con números grandes opcionales en la esquina
 - **Dibujados**: cartas sencillas y muy legibles dibujadas por la app
+
+## Derechos de autor
+
+© 2026 Rober · Quinigrama. **Todos los derechos reservados.** El código, las barajas y las imágenes no se pueden copiar, modificar ni reutilizar sin permiso. Ver [AVISO-LEGAL.md](AVISO-LEGAL.md).
