@@ -1,6 +1,6 @@
 # Aviso legal y derechos de autor
 
-© 2026 Rober · Quinigrama. **Todos los derechos reservados.**
+© 2026 Roberto · Quinigrama. **Todos los derechos reservados.**
 
 Este repositorio es público solo para que la aplicación pueda publicarse en GitHub Pages y para que se pueda **ver** su código. Que sea visible **no** da permiso para usarlo.
 
