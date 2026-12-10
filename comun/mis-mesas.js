@@ -534,7 +534,7 @@ async function animarEvento(e) {
   const nom = i => G.jugadores[i] ? G.jugadores[i].nombre : '';
   if (e.t === 'dice') { bocadillo(e.i, e.f); return; }
   if (e.t === 'sienta') { mensaje(e.txt); return; }
-  if (e.t === 'reparte') { $('velo').classList.add('oculto'); ONLINE.resVisto = 0; aplicarPublico(ONLINE.ultimoP); G.jugadores[YO].orden = null; orden = 1; const t = ++token; await repartoInvitado(t); return; }
+  if (e.t === 'reparte') { $('velo').classList.add('oculto'); ONLINE.resVisto = 0; aplicarPublico(ONLINE.ultimoP); G.jugadores[YO].orden = null; orden = manoFija() ? 0 : 1; const t = ++token; await repartoInvitado(t); return; }
   if (e.t === 'roba') {
     if (!e.desc && !G.mazo.length) await animarRebarajar();
     const origen = e.desc ? cartaMonton() : cartaMazo();
