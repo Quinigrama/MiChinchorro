@@ -62,11 +62,12 @@ const SON = (() => {
 const MUESTRAS = {
   carta: ['carta1', 'carta2', 'carta3', 'carta4', 'carta5', 'carta6', 'carta7', 'carta8', 'carta9', 'carta10'],   // vídeos 1 y 2 de Gemini: repartir sobre mesa de madera
   descarte: ['descarte1', 'descarte2', 'descarte3', 'descarte4'],   // vídeo 2: carta que cae sobre el montón
-  mezcla: [], golpe: [], turno: [], chinchon: [], raya: []          // de momento siguen con el clásico
+  mezcla: ['mezcla1', 'mezcla2', 'mezcla3', 'mezcla4', 'mezcla5'],   // vídeo 3: barajar en cascada (riffle)
+  golpe: [], turno: [], chinchon: [], raya: []          // de momento siguen con el clásico
 };
 const DIR_SONIDOS = (/\/(julepe|memoria)\//.test(location.pathname) ? '../' : '') + 'sonidos/';
 const GRAB = (() => {
-  const buf = {}, pend = {};
+  const buf = {}, pend = {}; let ultMezcla = null;
   const cargar = (n) => {
     if (n in buf || pend[n]) return;
     const c = SON.ac(); if (!c) return;
@@ -83,6 +84,8 @@ const GRAB = (() => {
     s.playbackRate.value = 0.94 + Math.random() * 0.12;
     g.gain.value = 0.9;
     s.connect(g).connect(c.destination); s.start();
+    // barajar: si empieza otra mezcla, la anterior se apaga en un suspiro (no se amontonan)
+    if (tipo === 'mezcla') { const u = ultMezcla; if (u) { try { u.gain.setTargetAtTime(0, c.currentTime, 0.02); } catch (e) {} } ultMezcla = g; }
     return true;
   };
   return { precargar, tocar };
