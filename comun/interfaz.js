@@ -126,3 +126,16 @@ function pintarInicio() {
   [...cs].forEach((e, k) => e.style.transform = `rotate(${(k - 1.5) * 9}deg) translateY(${Math.abs(k - 1.5) * 6}px)`);
 }
 
+
+/* Precarga de la baraja (10/12/2026): al abrir la app se cargan y preparan en memoria las 49 imágenes
+   de la baraja elegida, para que ninguna carta salga en blanco un momento al robarla o repartirla. */
+const NAIPES_PRECARGADOS = [];
+function precargarNaipes() {
+  const tipo = PREF.naipes, ext = tipo === 'grabado' ? 'webp' : tipo === 'castellana' ? 'svg' : null;
+  if (!ext || NAIPES_PRECARGADOS.tipo === tipo) return;
+  NAIPES_PRECARGADOS.length = 0; NAIPES_PRECARGADOS.tipo = tipo;
+  const dir = 'naipes-' + tipo + '/', nombres = ['comodin'];
+  for (let r = 1; r <= 12; r++) for (const l of 'ocbe') nombres.push(String(r).padStart(2, '0') + l);
+  for (const n of nombres) { const im = new Image(); im.decoding = 'async'; im.src = dir + n + '.' + ext; if (im.decode) im.decode().catch(() => {}); NAIPES_PRECARGADOS.push(im); }
+}
+{ const f = () => { try { precargarNaipes(); } catch (e) {} }; if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 2000 }); else setTimeout(f, 800); }

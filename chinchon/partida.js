@@ -20,6 +20,7 @@ $('bJugar').onclick = () => {
 $('bContinuar').onclick = continuar;
 
 function empezarPartida() {
+  try { precargarNaipes(); } catch (e) {}
   if (ONLINE) salirOnline(false);
   Object.keys(S).forEach(k => delete S[k]);
   Object.assign(S, PREF);
