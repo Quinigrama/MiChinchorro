@@ -63,6 +63,8 @@ const MUESTRAS = {
   carta: ['carta1', 'carta2', 'carta3', 'carta4', 'carta5', 'carta6', 'carta7', 'carta8', 'carta9', 'carta10'],   // vídeos 1 y 2 de Gemini: repartir sobre mesa de madera
   descarte: ['descarte1', 'descarte2', 'descarte3', 'descarte4'],   // vídeo 2: carta que cae sobre el montón
   mezcla: ['mezcla1', 'mezcla2', 'mezcla3', 'mezcla4', 'mezcla5'],   // vídeo 3: barajar en cascada (riffle)
+  mezclaMano: ['mano1', 'mano2', 'mano3'],   // vídeo 4: barajar a la española, por encima (al rebarajar el montón)
+  cuadrar: ['cuadrar1'],   // vídeo 4: golpecito del mazo en la mesa al terminar de barajar (en Clásico no suena)
   golpe: [], turno: [], chinchon: [], raya: []          // de momento siguen con el clásico
 };
 const DIR_SONIDOS = (/\/(julepe|memoria)\//.test(location.pathname) ? '../' : '') + 'sonidos/';
@@ -85,7 +87,7 @@ const GRAB = (() => {
     g.gain.value = 0.9;
     s.connect(g).connect(c.destination); s.start();
     // barajar: si empieza otra mezcla, la anterior se apaga en un suspiro (no se amontonan)
-    if (tipo === 'mezcla') { const u = ultMezcla; if (u) { try { u.gain.setTargetAtTime(0, c.currentTime, 0.02); } catch (e) {} } ultMezcla = g; }
+    if (tipo === 'mezcla' || tipo === 'mezclaMano') { const u = ultMezcla; if (u) { try { u.gain.setTargetAtTime(0, c.currentTime, 0.02); } catch (e) {} } ultMezcla = g; }
     return true;
   };
   return { precargar, tocar };
@@ -93,8 +95,9 @@ const GRAB = (() => {
 function sonar(tipo) {
   if (!(PREF.sonido > 0) || document.hidden) return;
   try {
-    if (PREF.sonidoTipo !== 'clasico' && GRAB.tocar(tipo)) return;
-    const f = SON[tipo] || (tipo === 'descarte' && SON.carta); f && f();
+    const alt = { descarte: 'carta', mezclaMano: 'mezcla' }[tipo];   // si falta la grabación, la del primo más cercano
+    if (PREF.sonidoTipo !== 'clasico' && (GRAB.tocar(tipo) || (alt && GRAB.tocar(alt)))) return;
+    const f = SON[tipo] || (alt && SON[alt]); f && f();
   } catch (e) {}
 }
 // el navegador solo deja crear el audio tras un toque: al primer toque precargamos las grabaciones

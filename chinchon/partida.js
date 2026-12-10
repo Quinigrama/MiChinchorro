@@ -103,6 +103,7 @@ async function animarBarajar(rect, texto, vueltas, rapido) {
     [...izq.children, ...der.children].forEach(c => c.getAnimations().forEach(a => a.cancel()));
     await espera(ms * 0.3);
   }
+  if (!saltarReparto) sonar('cuadrar');
   izq.remove(); der.remove();
 }
 /* Se acabó el mazo: el montón (menos la de arriba) pasa boca abajo al hueco del mazo y se mezcla una vez, rápido */
@@ -116,7 +117,7 @@ async function animarRebarajar() {
     if (!mz || !md || document.hidden) return;
     const rm = mz.getBoundingClientRect(), rd = md.getBoundingClientRect();
     mensaje('Se acabó el mazo: se baraja el montón 🔀');
-    sonar('mezcla');
+    sonar('mezclaMano');
     const pila = montoncito(5, rd);
     await pila.animate([{ transform: 'translateY(6px)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.2 }, { transform: `translate(${rm.left - rd.left}px,${rm.top - rd.top}px)`, opacity: 1 }],
       { duration: 320 * RITMO(), easing: 'ease-in-out', fill: 'forwards' }).finished;
