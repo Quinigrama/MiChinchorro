@@ -13,7 +13,7 @@ async function cogerYo(deDesc) {
   const origen = deDesc ? cartaMonton() : cartaMazo();
   const c = robar(YO, deDesc);
   if (c) reg(deDesc ? 'D' : 'M', YO, deDesc ? c : null);
-  if (c) volar(origen, $('mano').querySelector('.carta.libre') || $('mano'), htmlCarta(c), Math.min(VUELO(), 600));   // vuela al hueco libre
+  if (c) volar(origen, $('mano'), htmlCarta(c), Math.min(VUELO(), 600));
   if (!c) return manoNula();
   nueva = c.id; sel = null; pistaId = null;
   if (ONLINE) pubOnline([{ t: 'roba', i: YO, desc: !!deDesc, carta: deDesc ? c : null }]);
@@ -44,7 +44,7 @@ function enderezar() { clearTimeout(tVuelta); if (volteada === null) return; vol
 
 let arr = null; // {id, x0, y0, moviendo, fantasma}
 $('mano').addEventListener('pointerdown', e => {
-  const el = e.target.closest('.carta:not(.libre)'); if (!el || !G) return;
+  const el = e.target.closest('.carta'); if (!el || !G) return;
   arr = { id: +el.dataset.id, x0: e.clientX, y0: e.clientY, moviendo: false, pid: e.pointerId };
 });
 function sobreMesa(x, y) {
@@ -59,7 +59,7 @@ window.addEventListener('pointermove', e => {
     if (Math.hypot(dx, dy) < 12) return;
     const el = $('mano').querySelector(`.carta[data-id="${arr.id}"]`); if (!el) { arr = null; return; }
     const r = el.getBoundingClientRect();
-    arr.moviendo = true; arr.foto = manoFija() ? miOrden() : null; arr.w = r.width; arr.ox = arr.x0 - r.left; arr.oy = arr.y0 - r.top;
+    arr.moviendo = true; arr.w = r.width; arr.ox = arr.x0 - r.left; arr.oy = arr.y0 - r.top;
     arr.fantasma = el.cloneNode(true);
     arr.fantasma.classList.remove('sel', 'pista', 'nueva', 'hueco');
     Object.assign(arr.fantasma.style, { position: 'fixed', width: r.width + 'px', left: 0, top: 0, zIndex: 50, pointerEvents: 'none', transform: 'scale(1.08) rotate(-3deg)', boxShadow: '0 14px 28px rgba(0,0,0,.55)', transition: 'transform .15s' });
@@ -78,18 +78,6 @@ window.addEventListener('pointermove', e => {
   const cartas = [...$('mano').querySelectorAll('.carta')];
   let mejor = -1, dist = 1e9;
   cartas.forEach((c, k) => { const r = c.getBoundingClientRect(); const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)); if (d < dist) { dist = d; mejor = k; } });
-  if (manoFija()) {
-    // sitios fijos: siempre se calcula desde cómo estaba la mano al empezar a arrastrar (nada se descoloca por el camino)
-    if (!arr.foto) arr.foto = miOrden();
-    if (mejor < 0 || dist >= arr.w * 1.2) return;
-    const ord = arr.foto.slice(), de = ord.indexOf(arr.id);
-    if (mejor !== de) {
-      if (ord[mejor] === null) { ord[de] = null; ord[mejor] = arr.id; }   // al hueco: la carta se muda y deja su sitio libre
-      else { ord.splice(de, 1); ord.splice(mejor, 0, arr.id); }          // sobre otra carta: se corren hacia el sitio que dejó
-    }
-    if (JSON.stringify(ord) !== JSON.stringify(G.jugadores[YO].orden)) { G.jugadores[YO].orden = ord; pintar(); }
-    return;
-  }
   const ord = miOrden(), de = ord.indexOf(arr.id);
   if (mejor >= 0 && mejor !== de && dist < arr.w * 1.2) {
     ord.splice(de, 1); ord.splice(mejor, 0, arr.id);
@@ -146,8 +134,8 @@ function cerrarYo(id) {
 }
 $('bOrdenar').onclick = () => {
   if (!G) return;
-  G.jugadores[YO].orden = manoFija() ? colocarFilas(G.jugadores[YO].mano, orden) : ordenAuto(G.jugadores[YO].mano, orden); pintar(); guardar(); sonar('abanico');
-  aviso(['Ordenadas por jugadas', 'Ordenadas por palos', 'Ordenadas por números'][orden] + (manoFija() ? ', sin partir los grupos entre filas' : '') + '. Arrastra las cartas para moverlas a tu gusto 👆 (también al hueco)'.replace(manoFija() ? '' : ' (también al hueco)', ''));
+  G.jugadores[YO].orden = ordenAuto(G.jugadores[YO].mano, orden); pintar(); guardar(); sonar('abanico');
+  aviso(['Ordenadas por jugadas', 'Ordenadas por palos', 'Ordenadas por números'][orden] + '. Arrastra las cartas para moverlas a tu gusto 👆');
   orden = (orden + 1) % 3;
 };
 $('bPista').onclick = () => {
@@ -175,67 +163,17 @@ function ordenAuto(mano, modo) {
   return lista.map(c => c.id);
 }
 // Su orden personal: las cartas que ya tenía se quedan donde las puso, las nuevas van al final
-// Con «sitios fijos» (PREF.manoFija) la mano tiene 8 sitios (2 filas de 4): las cartas NO se mueven solas;
-// la que tiras deja su hueco y la que robas entra en el hueco. null = sitio vacío.
-const SITIOS = 8;
-const manoFija = () => PREF.manoFija !== false;
 function miOrden() {
   const yo = G.jugadores[YO], ids = new Set(yo.mano.map(c => c.id));
-  if (!yo.orden || !yo.orden.some(id => ids.has(id))) yo.orden = ordenAuto(yo.mano, 0);   // al repartir, como siempre (el hueco queda al final); las filas las decide el jugador con Ordenar
-  if (!manoFija()) {
-    const ord = yo.orden.filter(id => id !== null && ids.has(id));
-    for (const c of yo.mano) if (!ord.includes(c.id)) ord.push(c.id);
-    return (yo.orden = ord).slice();
-  }
-  const ord = yo.orden.map(id => (id !== null && ids.has(id)) ? id : null);
-  while (ord.length < Math.max(SITIOS, yo.mano.length)) ord.push(null);
-  for (const c of yo.mano) if (!ord.includes(c.id)) { const h = ord.indexOf(null); if (h >= 0) ord[h] = c.id; else ord.push(c.id); }
-  // si sobran huecos (más de 8 sitios), quita los del final
-  while (ord.length > SITIOS && ord[ord.length - 1] === null) ord.pop();
-  return (yo.orden = ord).slice();
+  if (!yo.orden || !yo.orden.some(id => ids.has(id))) yo.orden = ordenAuto(yo.mano, 0);
+  const ord = yo.orden.filter(id => ids.has(id));
+  for (const c of yo.mano) if (!ord.includes(c.id)) ord.push(c.id);
+  yo.orden = ord;
+  return ord.slice();
 }
 function ordenarMano(mano) {
   const porId = new Map(mano.map(c => [c.id, c]));
-  return { lista: miOrden().map(id => id === null ? null : porId.get(id)), a: analizar(mano) };
-}
-/* Botón Ordenar con sitios fijos: agrupa (jugadas, parejas, mismo palo…) y reparte en 2 filas de 4
-   procurando que ningún grupo quede partido entre las dos filas, usando el hueco que sobra. */
-function gruposMano(mano, modo) {
-  const porId = new Map(mano.map(c => [c.id, c]));
-  const ids = ordenAuto(mano, modo), cs = ids.map(id => porId.get(id));
-  const a = analizar(mano), enJugada = new Map();
-  a.jugadas.forEach((j, k) => j.cartas.forEach(c => enJugada.set(c.id, k)));
-  const junto = (x, y) => {
-    if (x.j || y.j) return false;
-    if (modo === 0 && (enJugada.has(x.id) || enJugada.has(y.id))) return enJugada.get(x.id) === enJugada.get(y.id);
-    if (modo === 2) return x.r === y.r;
-    return x.r === y.r || (x.s === y.s && Math.abs(x.r - y.r) <= 2);
-  };
-  const g = [];
-  cs.forEach((c, i) => { if (i && junto(cs[i - 1], c)) g[g.length - 1].push(c.id); else g.push([c.id]); });
-  return g;
-}
-function colocarFilas(mano, modo) {
-  const cols = 4, g = gruposMano(mano, modo), n = mano.length;
-  if (n > SITIOS) return g.flat();
-  const empaquetar = (orden) => {
-    const out = []; let libre = SITIOS - n, partidos = 0;
-    for (const gr of orden) {
-      const resto = cols - (out.length % cols);
-      if (gr.length > resto && gr.length <= cols && resto < cols && resto <= libre) { for (let i = 0; i < resto; i++) out.push(null); libre -= resto; }
-      if (Math.floor(out.length / cols) !== Math.floor((out.length + gr.length - 1) / cols)) partidos++;
-      out.push(...gr);
-    }
-    while (out.length < SITIOS) out.push(null);
-    return { out, partidos };
-  };
-  // prueba el orden normal y, si algún grupo se parte, otros órdenes de los grupos
-  let mejor = empaquetar(g);
-  if (mejor.partidos && g.length <= 6) {
-    const perm = (arr) => arr.length <= 1 ? [arr] : arr.flatMap((x, i) => perm([...arr.slice(0, i), ...arr.slice(i + 1)]).map(r => [x, ...r]));
-    for (const p of perm(g)) { const r = empaquetar(p); if (r.partidos < mejor.partidos) mejor = r; if (!mejor.partidos) break; }
-  }
-  return mejor.out;
+  return { lista: miOrden().map(id => porId.get(id)), a: analizar(mano) };
 }
 let golpeVisto = null;
 function pintar(flash) {
@@ -274,7 +212,6 @@ function pintar(flash) {
   a.jugadas.forEach((j, k) => j.cartas.forEach(c => banda[c.id] = BANDAS[k % BANDAS.length]));
   const mano = $('mano');
   mano.innerHTML = lista.map(c => {
-    if (c === null) return '<div class="carta libre"></div>';
     const cls = [arr && arr.moviendo && arr.id === c.id ? 'hueco' : '', sel === c.id && !(arr && arr.moviendo) ? 'sel' : '', nueva === c.id ? 'nueva' : '', pistaId === c.id ? 'pista' : ''].join(' ');
     if (G.anim) return htmlCarta(c, 'llega');
     if (volteada === c.id) return `<div class="carta dorso volteada ${cls}" data-id="${c.id}"></div>`;

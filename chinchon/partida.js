@@ -58,7 +58,7 @@ $('bSalir').onclick = () => {
 
 function empezarMano() {
   if (ONLINE && ONLINE.rol === 'anfitrion') { aplicarSillas(true); sillasNuevas(); }
-  repartir(); G.reg = null; regMano(); G.jugadores[YO].orden = null; orden = manoFija() ? 0 : 1; sel = null; nueva = null; pistaId = null;
+  repartir(); G.reg = null; regMano(); G.jugadores[YO].orden = null; orden = 1; sel = null; nueva = null; pistaId = null;
   G.res = null;
   G.jugadores.forEach(p => p.farol = null);
   G.anim = null; guardar();

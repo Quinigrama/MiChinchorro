@@ -22,7 +22,6 @@ const OPC = [
   { k: 'reparto', t: 'Ver barajar y repartir', op: [[2, 'Siempre'], [1, 'Solo al empezar'], [0, 'No']] },
   { k: 'barajado', t: 'Forma de barajar', op: [['real', '7 mezclas de verdad'], ['azar', 'Rápido (3 vueltas)']] },
   { k: 'vibrar', t: 'Vibración (al tocarte y cuando alguien cierra)', op: [[true, 'Sí'], [false, 'No']] },
-  { k: 'manoFija', t: 'Colocación de tus cartas', op: [[true, '📌 Sitios fijos (2 filas de 4, con hueco)'], [false, '🔄 Seguidas (como antes)']] },
   { k: 'sonido', t: 'Sonido 🔊', op: [[0, 'No'], [1, 'Efectos'], [2, 'Efectos y voces']] },
   { k: 'sonidoTipo', t: 'Tipo de sonido de las cartas (prueba)', op: [['real', '🃏 Real (grabado)'], ['clasico', '🎛️ Clásico (el de siempre)']] },
   { k: 'tapete', t: 'Tapete', op: [['verde', '🟩 Verde'], ['azul', '🟦 Azul'], ['granate', '🟥 Granate'], ['madera', '🟫 Madera'], ['noche', '⬛ Noche']] },

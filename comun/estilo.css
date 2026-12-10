@@ -102,7 +102,6 @@ section{min-height:100%;min-height:100dvh;max-width:760px;margin:0 auto;padding:
 @keyframes pista{50%{box-shadow:0 0 0 5px #7bd3ff,0 0 24px #7bd3ff}}
 .mano .carta.nueva::after{content:"NUEVA";position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#e5533d;color:#fff;font:800 11px system-ui;padding:2px 6px;border-radius:8px}
 .mano .carta.bloq{opacity:.75}
-.mano .carta.libre{background:none;border:2px dashed rgba(255,255,255,.16);box-shadow:none;cursor:default}
 
 /* ---------- Cartas ---------- */
 .carta{position:relative;aspect-ratio:2/3;background:var(--crema);border-radius:9px;border:2px solid #d8cba8;container-type:inline-size;color:var(--c);box-shadow:0 3px 6px rgba(0,0,0,.35);overflow:visible}
