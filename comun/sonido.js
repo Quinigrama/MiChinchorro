@@ -55,7 +55,46 @@ const SON = (() => {
     raya() { const c = ac(); if (!c) return; const t = c.currentTime; tono(t, 392, 0.25, 0.09, 'triangle'); tono(t + 0.2, 294, 0.4, 0.09, 'triangle'); }
   };
 })();
-function sonar(tipo) { if (!(PREF.sonido > 0) || document.hidden) return; try { SON[tipo] && SON[tipo](); } catch (e) {} }
+/* ---------- Sonidos grabados (prueba) ----------
+   Si PREF.sonidoTipo === 'real' se usan grabaciones de la carpeta sonidos/ (varias variantes por sonido,
+   elegidas al azar y con el tono un pelín cambiado para que no suene siempre igual).
+   Si falta un archivo o no carga, suena el sonido clásico de siempre (SON). Los clásicos NO se borran. */
+const MUESTRAS = {
+  carta: ['carta1', 'carta2', 'carta3', 'carta4', 'carta5'],   // vídeo 1 de Gemini: repartir sobre mesa de madera
+  mezcla: [], golpe: [], turno: [], chinchon: [], raya: []          // de momento siguen con el clásico
+};
+const DIR_SONIDOS = (/\/(julepe|memoria)\//.test(location.pathname) ? '../' : '') + 'sonidos/';
+const GRAB = (() => {
+  const buf = {}, pend = {};
+  const cargar = (n) => {
+    if (n in buf || pend[n]) return;
+    const c = SON.ac(); if (!c) return;
+    pend[n] = fetch(DIR_SONIDOS + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+      .then(a => new Promise((ok, mal) => c.decodeAudioData(a, ok, mal)))
+      .then(b => { buf[n] = b; }, () => { buf[n] = null; });
+  };
+  const precargar = () => Object.values(MUESTRAS).flat().forEach(cargar);
+  const tocar = (tipo) => {
+    const lista = (MUESTRAS[tipo] || []).filter(n => buf[n]);
+    if (!lista.length) { (MUESTRAS[tipo] || []).forEach(cargar); return false; }
+    const c = SON.ac(), s = c.createBufferSource(), g = c.createGain();
+    s.buffer = buf[lista[Math.floor(Math.random() * lista.length)]];
+    s.playbackRate.value = 0.94 + Math.random() * 0.12;
+    g.gain.value = 0.9;
+    s.connect(g).connect(c.destination); s.start();
+    return true;
+  };
+  return { precargar, tocar };
+})();
+function sonar(tipo) {
+  if (!(PREF.sonido > 0) || document.hidden) return;
+  try {
+    if (PREF.sonidoTipo !== 'clasico' && GRAB.tocar(tipo)) return;
+    SON[tipo] && SON[tipo]();
+  } catch (e) {}
+}
+// el navegador solo deja crear el audio tras un toque: al primer toque precargamos las grabaciones
+addEventListener('pointerdown', () => { if (PREF.sonido > 0 && PREF.sonidoTipo !== 'clasico') { try { GRAB.precargar(); } catch (e) {} } }, { passive: true });
 document.addEventListener('pointerdown', () => { if (PREF.sonido > 0) try { SON.ac(); } catch (e) {} }, { passive: true });
 /* ---------- Voces: cada personaje con su voz, su tono y su ritmo ---------- */
 const VOCES_P = { MCarmen: ['f', 1.05, 0.95], Matilde: ['f', 0.92, 0.9], Elvira: ['f', 1.25, 1.05], Pepita: ['f', 1.15, 1.0],

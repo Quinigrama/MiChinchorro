@@ -23,6 +23,7 @@ const OPC = [
   { k: 'barajado', t: 'Forma de barajar', op: [['real', '7 mezclas de verdad'], ['azar', 'Rápido (3 vueltas)']] },
   { k: 'vibrar', t: 'Vibración (al tocarte y cuando alguien cierra)', op: [[true, 'Sí'], [false, 'No']] },
   { k: 'sonido', t: 'Sonido 🔊', op: [[0, 'No'], [1, 'Efectos'], [2, 'Efectos y voces']] },
+  { k: 'sonidoTipo', t: 'Tipo de sonido de las cartas (prueba)', op: [['real', '🃏 Real (grabado)'], ['clasico', '🎛️ Clásico (el de siempre)']] },
   { k: 'tapete', t: 'Tapete', op: [['verde', '🟩 Verde'], ['azul', '🟦 Azul'], ['granate', '🟥 Granate'], ['madera', '🟫 Madera'], ['noche', '⬛ Noche']] },
   { k: 'dibujo', t: 'Dibujo del tapete (oros, copas, espadas y bastos)', op: [['A', 'A · Liso'], ['B', 'B · Muy suave'], ['C', 'C · Suave'], ['D', 'D · Marcado']] },
   { k: 'reverso', t: 'Reverso de las cartas', op: [['rojo', '🟥 Rojo'], ['azul', '🟦 Azul'], ['verde', '🟩 Verde'], ['morado', '🟪 Morado'], ['negro', '⬛ Negro']] },
@@ -106,7 +107,7 @@ function pintarAjustes() {
     else if (b.dataset.rival !== undefined) { const nv = (PREF.niveles || []).slice(); for (let k = 0; k < 4; k++) if (nv[k] == null) nv[k] = PREF.nivel; nv[+b.dataset.rival] = +b.dataset.v; PREF.niveles = nv; }
     else { PREF[b.dataset.k] = JSON.parse(b.dataset.v); if (b.dataset.k === 'nivel') { PREF.niveles = null; PREF.nivelDe = {}; } }
     LS.set('mc-ajustes2', PREF); aplicarTema(); pintarAjustes();
-    if (b.dataset.k === 'sonido' && PREF.sonido > 0) { sonar('carta'); if (PREF.sonido === 2) setTimeout(() => hablar('Matilde', '¿Quién juga?'), 300); }
+    if ((b.dataset.k === 'sonido' || b.dataset.k === 'sonidoTipo') && PREF.sonido > 0) { sonar('carta'); if (PREF.sonido === 2) setTimeout(() => hablar('Matilde', '¿Quién juga?'), 300); }
   });
   $('opciones').querySelectorAll('input').forEach(i => { if (i.dataset.ia) { i.oninput = () => { const nv = +i.dataset.ia; LS.set(IAS[nv].K, Object.assign(iaCfg(nv), { [i.dataset.campo]: i.value.trim() })); }; i.onchange = () => pintarAjustes(); return; } i.oninput = () => { PREF[i.dataset.k] = i.value; if (i.dataset.k === 'nombre') PREF.perfilHecho = true; LS.set('mc-ajustes2', PREF); }; i.onchange = () => pintarAjustes(); });
 }
