@@ -65,6 +65,9 @@ const MUESTRAS = {
   mezcla: ['mezcla1', 'mezcla2', 'mezcla3', 'mezcla4', 'mezcla5'],   // vídeo 3: barajar en cascada (riffle)
   mezclaMano: ['mano1', 'mano2', 'mano3'],   // vídeo 4: barajar a la española, por encima (al rebarajar el montón)
   cuadrar: ['cuadrar1'],   // vídeo 4: golpecito del mazo en la mesa al terminar de barajar (en Clásico no suena)
+  cobrar: ['cobrar1', 'cobrar2', 'cobrar3', 'cobrar4'],   // Kenney Casino Audio (CC0): fichas al cobrar
+  pagar: ['pagar1', 'pagar2', 'pagar3', 'pagar4'],         // Kenney: fichas al pagar
+  abanico: ['abanico1', 'abanico2'],                       // Kenney: abrir las cartas en abanico (botón Ordenar)
   golpe: [], turno: [], chinchon: [], raya: []          // de momento siguen con el clásico
 };
 const DIR_SONIDOS = (/\/(julepe|memoria)\//.test(location.pathname) ? '../' : '') + 'sonidos/';

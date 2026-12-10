@@ -134,7 +134,7 @@ function cerrarYo(id) {
 }
 $('bOrdenar').onclick = () => {
   if (!G) return;
-  G.jugadores[YO].orden = ordenAuto(G.jugadores[YO].mano, orden); pintar(); guardar();
+  G.jugadores[YO].orden = ordenAuto(G.jugadores[YO].mano, orden); pintar(); guardar(); sonar('abanico');
   aviso(['Ordenadas por jugadas', 'Ordenadas por palos', 'Ordenadas por números'][orden] + '. Arrastra las cartas para moverlas a tu gusto 👆');
   orden = (orden + 1) % 3;
 };
@@ -479,6 +479,7 @@ function finPartida(titulo) {
   EST.partidas++; if (gano) EST.ganadas++;
   if (G.manoN) { EST.manosPartidas += G.manoN; EST.partidasContadas++; if (G.manoN > EST.manosMax) EST.manosMax = G.manoN; } EST.euros = Math.round((EST.euros + neto - chinchonNeto) * 100) / 100; guardarEst();
   subirNube();
+  if (neto) setTimeout(() => sonar(neto > 0 ? 'cobrar' : 'pagar'), 500);   // fichas: cobras o pagas
   let h = `<div class="premio">${gano ? '🏆' : '🃏'}</div><h2>${titulo ? titulo + '<br>' : ''}${gano ? '¡Has ganado la partida!' : g ? `Gana ${g.nombre}` : 'Fin de la partida'}</h2>`;
   h += `<div class="sub">${gano ? `Te llevas todas las rayas: <b>${euros(G.bote)}</b>` : `${g ? g.nombre + ' se lleva las rayas:' : 'Rayas:'} ${euros(G.bote)}`}</div>`;
   const chf = cobroChinchon(G.res);
