@@ -17,4 +17,4 @@ Para pedir permiso o hacer cualquier consulta: quinigrama@gmail.com
 
 ## Sonidos
 
-Los sonidos de cartas, barajar y cuadrar se han hecho a partir de vídeos generados con Gemini (Google) para este proyecto. Los sonidos de fichas y del abanico son del paquete «Casino Audio» de Kenney (www.kenney.nl), con licencia Creative Commons CC0 (dominio público).
+Los sonidos de cartas, barajar, cuadrar, cerrar y monedas se han hecho a partir de vídeos generados con Gemini (Google) para este proyecto. El sonido del abanico es del paquete «Casino Audio» de Kenney (www.kenney.nl), con licencia Creative Commons CC0 (dominio público).
