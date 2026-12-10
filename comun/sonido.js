@@ -68,7 +68,8 @@ const MUESTRAS = {
   cobrar: ['cobrar1', 'cobrar2', 'cobrar3', 'cobrar4'],   // Kenney Casino Audio (CC0): fichas al cobrar
   pagar: ['pagar1', 'pagar2', 'pagar3', 'pagar4'],         // Kenney: fichas al pagar
   abanico: ['abanico1', 'abanico2'],                       // Kenney: abrir las cartas en abanico (botón Ordenar)
-  golpe: [], turno: [], chinchon: [], raya: []          // de momento siguen con el clásico
+  golpe: ['golpe1', 'golpe2'],   // vídeo 5 de Gemini: golpe seco en la mesa al cerrar
+  turno: [], chinchon: [], raya: []          // de momento siguen con el clásico
 };
 const DIR_SONIDOS = (/\/(julepe|memoria)\//.test(location.pathname) ? '../' : '') + 'sonidos/';
 const GRAB = (() => {
