@@ -60,7 +60,8 @@ const SON = (() => {
    elegidas al azar y con el tono un pelín cambiado para que no suene siempre igual).
    Si falta un archivo o no carga, suena el sonido clásico de siempre (SON). Los clásicos NO se borran. */
 const MUESTRAS = {
-  carta: ['carta1', 'carta2', 'carta3', 'carta4', 'carta5'],   // vídeo 1 de Gemini: repartir sobre mesa de madera
+  carta: ['carta1', 'carta2', 'carta3', 'carta4', 'carta5', 'carta6', 'carta7', 'carta8', 'carta9', 'carta10'],   // vídeos 1 y 2 de Gemini: repartir sobre mesa de madera
+  descarte: ['descarte1', 'descarte2', 'descarte3', 'descarte4'],   // vídeo 2: carta que cae sobre el montón
   mezcla: [], golpe: [], turno: [], chinchon: [], raya: []          // de momento siguen con el clásico
 };
 const DIR_SONIDOS = (/\/(julepe|memoria)\//.test(location.pathname) ? '../' : '') + 'sonidos/';
@@ -90,7 +91,7 @@ function sonar(tipo) {
   if (!(PREF.sonido > 0) || document.hidden) return;
   try {
     if (PREF.sonidoTipo !== 'clasico' && GRAB.tocar(tipo)) return;
-    SON[tipo] && SON[tipo]();
+    const f = SON[tipo] || (tipo === 'descarte' && SON.carta); f && f();
   } catch (e) {}
 }
 // el navegador solo deja crear el audio tras un toque: al primer toque precargamos las grabaciones

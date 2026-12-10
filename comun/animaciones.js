@@ -4,7 +4,7 @@
 /* ---------- Cartas que vuelan por la mesa ---------- */
 const VUELO = () => [950, 700, 420][S.velocidad];
 function volar(desde, hasta, html, ms) {
-  sonar('carta');
+  sonar(hasta && hasta === cartaMonton() ? 'descarte' : 'carta');
   return new Promise(res => {
     if (!desde || !hasta || document.hidden) return res();
     const a = desde.getBoundingClientRect(), b = hasta.getBoundingClientRect();

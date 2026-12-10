@@ -110,13 +110,13 @@ function tirarYo(id) {
   if (ONLINE && ONLINE.rol === 'invitado') {
     // se quita ya de la mano para que no «vuelva»; el anfitrión lo confirma enseguida
     G.jugadores[YO].mano = G.jugadores[YO].mano.filter(x => x.id !== id); G.descarte = [c]; G.turno = -1;
-    sel = null; nueva = null; pistaId = null; volteada = null; mensaje(`Has tirado ${nombreCarta(c)}`); pintar(true);
+    sel = null; nueva = null; pistaId = null; volteada = null; mensaje(`Has tirado ${nombreCarta(c)}`); sonar('descarte'); pintar(true);
     return enviarAccion({ tipo: 'tirar', id });
   }
   relojParar();
   reg('T', YO, c); tirar(YO, id); G.ultimoTira = YO; if (ONLINE) pendEv.push({ t: 'tira', i: YO, carta: c }); sel = null; nueva = null; pistaId = null; volteada = null;
   G.jugadores[YO].ultimo = '';
-  mensaje(`Has tirado ${nombreCarta(c)}`);
+  mensaje(`Has tirado ${nombreCarta(c)}`); sonar('descarte');
   pintar(true);
   const t = ++token;
   setTimeout(() => { if (t === token) avanzar(); }, 500);
