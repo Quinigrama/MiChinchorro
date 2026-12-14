@@ -5,7 +5,10 @@
 //  - Se avisa de que, para jugar online, hay que abrir la app en el navegador.
 //  - Se carga el SDK de Telegram solo aquí (fuera de Telegram no se descarga nada) para ocupar toda la pantalla
 //    y que al arrastrar cartas hacia abajo no se cierre la app.
-// Fases siguientes (pendientes): entrar con Telegram (servidor que compruebe la firma) y vincular con la cuenta de Google.
+// Fases 2 y 3 (14/12/2026): con el «portero» (Cloudflare Worker, ver herramientas/portero.js) se entra con la cuenta de Telegram
+// y se puede unir a la cuenta de Google con un código. Si PORTERO está vacío, todo sigue como en la fase 1.
+// Dirección del portero en Cloudflare (se rellena al crearlo; vacío = sin cuenta dentro de Telegram)
+const PORTERO = '';
 const EN_TELEGRAM = (() => {
   try {
     if (/tgWebApp(Data|Platform|Version)=/.test(location.hash + location.search)) { sessionStorage.setItem('mc-telegram', '1'); return true; }
@@ -30,7 +33,7 @@ if (EN_TELEGRAM) {
   };
   document.head.appendChild(s);
   // Aviso en el inicio, donde iría «Jugar online / Entrar con Google»
-  document.addEventListener('DOMContentLoaded', () => {
+  if (!PORTERO) document.addEventListener('DOMContentLoaded', () => {
     const caja = document.getElementById('nubeCaja'); if (!caja) return;
     const n = document.createElement('div');
     n.className = 'pie'; n.id = 'avisoTelegram'; n.style.cssText = 'max-width:340px;margin:4px auto 0;line-height:1.35';

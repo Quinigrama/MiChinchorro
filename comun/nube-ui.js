@@ -2,8 +2,9 @@
 // (troceado del antiguo index.html: se carga en el mismo orden que antes, ver index.html)
 
 /* ---------- Nube: Google + récords (solo en la web publicada) ---------- */
-// Dentro de Telegram no hay cuenta de Google (Google no deja iniciar sesión en su navegador interno): ver comun/telegram.js
-const NUBE_OK = !EN_TELEGRAM && (/(^|\.)quinigrama\.github\.io$/.test(location.hostname) || location.hostname === 'localhost' || window.__nubePrueba);
+// Dentro de Telegram no hay cuenta de Google (Google no deja iniciar sesión en su navegador interno): ver comun/telegram.js.
+// Con el portero (PORTERO) se entra con la cuenta de Telegram, que se puede unir a la de Google.
+const NUBE_OK = (!EN_TELEGRAM || !!PORTERO) && (/(^|\.)quinigrama\.github\.io$/.test(location.hostname) || location.hostname === 'localhost' || window.__nubePrueba);
 function datosNube() {
   const e = EST;
   return { nombre: (PREF.nombre || 'Sin nombre').slice(0, 24), avatar: miAvatar(),
@@ -16,11 +17,23 @@ function pintarNube() {
   const caja = $('nubeCaja'); if (!caja) return;
   caja.classList.toggle('oculto', !NUBE_OK);
   const u = window.Nube && window.Nube.usuario;
-  $('bEntrar').classList.toggle('oculto', !!u);
+  $('bEntrar').classList.toggle('oculto', !!u || EN_TELEGRAM);
   $('bRecords').classList.toggle('oculto', !u);
   $('bOnline').classList.toggle('oculto', !u);
-  $('nubeQuien').innerHTML = u ? `Sesión iniciada: ${esc(u.displayName || u.email || '')} · <a href="#" id="bSalirNube" style="color:var(--oro)">salir</a>` : '';
+  const enlace = (id, t) => `<a href="#" id="${id}" style="color:var(--oro)">${t}</a>`;
+  if (EN_TELEGRAM) {
+    const unido = LS.get('mc-tg-unido', '0') === '1' || LS.get('mc-tg-unido', 0) === 1;
+    $('nubeQuien').innerHTML = !u ? (tgFallo ? 'No se pudo conectar con tu cuenta de Telegram 📵 · ' + enlace('bTgReintentar', 'reintentar') : 'Conectando con tu cuenta de Telegram… ⏳')
+      : unido ? `Con tu cuenta de Telegram, unida a tu cuenta de Google ✅ · ${enlace('bTgDesunir', 'separar')}`
+      : `Con tu cuenta de Telegram · ${enlace('bTgUnir', '🔗 unir con mi cuenta de Google')}`;
+  } else {
+    $('nubeQuien').innerHTML = u ? `Sesión iniciada: ${esc(u.displayName || u.email || PREF.nombre || '')} · ${PORTERO ? enlace('bTgCodigo', '📲 usar también en Telegram') + ' · ' : ''}${enlace('bSalirNube', 'salir')}` : '';
+  }
   const s = $('bSalirNube'); if (s) s.onclick = ev => { ev.preventDefault(); window.Nube.salir().then(pintarNube); };
+  const c = $('bTgCodigo'); if (c) c.onclick = ev => { ev.preventDefault(); mostrarCodigoTelegram(); };
+  const un = $('bTgUnir'); if (un) un.onclick = ev => { ev.preventDefault(); pedirCodigoTelegram(); };
+  const de = $('bTgDesunir'); if (de) de.onclick = ev => { ev.preventDefault(); separarTelegram(); };
+  const re = $('bTgReintentar'); if (re) re.onclick = ev => { ev.preventDefault(); entrarConTelegram(); };
 }
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 window.addEventListener('nube', () => {
@@ -39,6 +52,45 @@ $('bEntrar').onclick = async () => {
   }
   catch (e) { aviso(/popup/i.test(e && e.code || '') ? 'Se cerró la ventana de Google' : 'No se pudo entrar. ¿Hay internet?'); }
 };
+/* ---------- Telegram: cuenta propia y unión con Google (fases 2 y 3, 14/12/2026) ---------- */
+let tgFallo = false;
+async function entrarConTelegram() {
+  if (!EN_TELEGRAM || !PORTERO || !window.Nube) return;
+  tgFallo = false; pintarNube();
+  try { await window.Nube.entrarTelegram(); recCache = null; subirNube(); }
+  catch (e) { tgFallo = true; console.warn('telegram', e); }
+  pintarNube();
+}
+async function mostrarCodigoTelegram() {
+  let c;
+  try { aviso('Preparando el código… ⏳'); c = await window.Nube.codigoVincular(); }
+  catch (e) { return aviso('No se pudo crear el código. ¿Hay internet? 📵'); }
+  ventana(`<h2>📲 Usar tu cuenta en Telegram</h2>
+    <div class="sub">1. Abre Mi Chinchorro dentro de Telegram (<b>@MiChinchorroBot</b>).<br>2. En el inicio, toca <b>«🔗 unir con mi cuenta de Google»</b>.<br>3. Escribe este código:</div>
+    <div style="font-size:2.4em;font-weight:800;letter-spacing:.18em;text-align:center;margin:14px 0;color:var(--oro)">${c}</div>
+    <div class="nota">Vale 5 minutos y una sola vez. Después, en Telegram tendrás el mismo monedero, estadísticas, récords y mesas que aquí.</div>`,
+    [{ t: 'Hecho 👍' }]);
+}
+function pedirCodigoTelegram() {
+  ventana(`<h2>🔗 Unir con tu cuenta de Google</h2>
+    <div class="sub">En el navegador, con tu cuenta de Google, toca <b>«📲 usar también en Telegram»</b> en el inicio. Te saldrá un código: escríbelo aquí.</div>
+    <input id="tgCodigo" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC123"
+      style="font-size:1.8em;letter-spacing:.2em;text-align:center;width:100%;margin:12px 0;padding:8px;border-radius:12px;border:2px solid var(--oro);text-transform:uppercase">
+    <div class="nota">Lo que hayas jugado en Telegram se suma a tu cuenta de Google.</div>`,
+    [{ t: 'Unir ✅', f: async () => {
+      const c = ($('tgCodigo') && $('tgCodigo').value || '').trim();
+      try { aviso('Uniendo… ⏳'); await window.Nube.vincularTelegram(c); recCache = null; subirNube(); aviso('¡Unidas! ✅ Ahora es tu misma cuenta que en el navegador'); }
+      catch (e) { aviso(/caducado/i.test(e.message) ? 'Ese código ha caducado: pide otro ⏱️' : /existe|código/i.test(e.message) ? 'Ese código no es correcto 🤔' : 'No se pudo unir. ¿Hay internet? 📵'); }
+      pintarNube();
+    } }, { t: 'Cancelar', clase: 'no' }]);
+  setTimeout(() => { const i = $('tgCodigo'); if (i) i.focus(); }, 100);
+}
+function separarTelegram() {
+  ventana(`<h2>¿Separar Telegram de tu Google?</h2><div class="sub">En Telegram volverás a tu cuenta propia de Telegram. Lo de tu cuenta de Google no se borra. Puedes volver a unirlas cuando quieras.</div>`,
+    [{ t: 'Separar', f: async () => { try { await window.Nube.desvincularTelegram(); recCache = null; aviso('Separadas 👍'); } catch (e) { aviso('No se pudo. ¿Hay internet? 📵'); } pintarNube(); } },
+     { t: 'Cancelar', clase: 'no' }]);
+}
+if (EN_TELEGRAM && PORTERO) setTimeout(() => entrarConTelegram(), 300);
 $('bRecords').onclick = () => ir('records');
 let recOrden = 'ganadas', recCache = null;
 const REC_TABS = [['ganadas', '🏆 Ganadas'], ['pct', '% Victorias'], ['chinchones', '🎉 Chinchón'], ['menos10', '✨ −10'], ['rayas', '✏️ Rayas']];

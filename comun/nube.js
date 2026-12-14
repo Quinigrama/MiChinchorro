@@ -27,6 +27,34 @@ function cargar() {
 }
 async function entrar() { const f = await cargar(); const p = new f.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await f.auth.signInWithPopup(f.au, p); }
 async function salir() { const f = await cargar(); await f.auth.signOut(f.au); try { localStorage.removeItem('mc-nube'); } catch (e) {} }
+// ---- Telegram (fases 2 y 3, 14/12/2026): el portero comprueba la firma de Telegram y da un pase de Firebase ----
+async function datosTelegram() {
+  for (let i = 0; i < 50 && !(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData); i++) await new Promise(r => setTimeout(r, 100));
+  const d = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData;
+  if (!d) throw new Error('sin datos de Telegram');
+  return d;
+}
+async function pase(ruta, extra) {
+  if (!PORTERO) throw new Error('sin portero');
+  const r = await fetch(PORTERO.replace(/\/$/, '') + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ initData: await datosTelegram() }, extra || {})) });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !d.token) throw new Error(d.error || 'portero ' + r.status);
+  const f = await cargar();
+  await f.auth.signInWithCustomToken(f.au, d.token);
+  try { localStorage.setItem('mc-tg-unido', d.vinculado ? '1' : '0'); localStorage.setItem('mc-nube', '1'); } catch (e) {}
+  return d;
+}
+const entrarTelegram = () => pase('/entrar');
+const vincularTelegram = codigo => pase('/vincular', { codigo });
+const desvincularTelegram = () => pase('/desvincular');
+// Desde la app con Google: código de 6 caracteres (vale 5 minutos y una sola vez) para unir Telegram a esta cuenta
+async function codigoVincular() {
+  const f = await cargar(); if (!usuario) throw new Error('sin sesión');
+  const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', a = crypto.getRandomValues(new Uint8Array(6));
+  const c = [...a].map(x => L[x % L.length]).join('');
+  await f.fs.setDoc(f.fs.doc(f.db, 'vinculos', c), { uid: usuario.uid, creado: f.fs.serverTimestamp() });
+  return c;
+}
 // Cada aparato (móvil, PC…) guarda sus propias cuentas; en la nube se suman todas
 function miAparato() {
   let id = null; try { id = localStorage.getItem('mc-aparato'); } catch (e) {}
@@ -90,5 +118,5 @@ async function bajarJugadas(desdeMs, n) {
   const s = await f.getDocs(q);
   return s.docs.map(x => { const d = x.data(); d.subidoMs = d.subido && d.subido.toMillis ? d.subido.toMillis() : 0; return d; });
 }
-window.Nube = { cargar, entrar, salir, subir, records, subirJugadas, bajarJugadas, get usuario() { return usuario; }, get red() { return fb ? red : null; } };
+window.Nube = { cargar, entrar, salir, entrarTelegram, vincularTelegram, desvincularTelegram, codigoVincular, subir, records, subirJugadas, bajarJugadas, get usuario() { return usuario; }, get red() { return fb ? red : null; } };
 try { if (localStorage.getItem('mc-nube') === '1' && navigator.onLine) cargar().catch(() => {}); } catch (e) {}
