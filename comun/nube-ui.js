@@ -23,7 +23,7 @@ function pintarNube() {
   const enlace = (id, t) => `<a href="#" id="${id}" style="color:var(--oro)">${t}</a>`;
   if (EN_TELEGRAM) {
     const unido = LS.get('mc-tg-unido', '0') === '1' || LS.get('mc-tg-unido', 0) === 1;
-    $('nubeQuien').innerHTML = !u ? (tgFallo ? 'No se pudo conectar con tu cuenta de Telegram 📵 · ' + enlace('bTgReintentar', 'reintentar') : 'Conectando con tu cuenta de Telegram… ⏳')
+    $('nubeQuien').innerHTML = !u ? (tgFallo ? 'No se pudo conectar con tu cuenta de Telegram 📵 · ' + enlace('bTgReintentar', 'reintentar') + (tgError ? `<br><small style="opacity:.7">${esc(tgError)}</small>` : '') : 'Conectando con tu cuenta de Telegram… ⏳')
       : unido ? `Con tu cuenta de Telegram, unida a tu cuenta de Google ✅ · ${enlace('bTgDesunir', 'separar')}`
       : `Con tu cuenta de Telegram · ${enlace('bTgUnir', '🔗 unir con mi cuenta de Google')}`;
   } else {
@@ -53,12 +53,12 @@ $('bEntrar').onclick = async () => {
   catch (e) { aviso(/popup/i.test(e && e.code || '') ? 'Se cerró la ventana de Google' : 'No se pudo entrar. ¿Hay internet?'); }
 };
 /* ---------- Telegram: cuenta propia y unión con Google (fases 2 y 3, 14/12/2026) ---------- */
-let tgFallo = false;
+let tgFallo = false, tgError = '';
 async function entrarConTelegram() {
   if (!EN_TELEGRAM || !PORTERO || !window.Nube) return;
   tgFallo = false; pintarNube();
   try { await window.Nube.entrarTelegram(); recCache = null; subirNube(); }
-  catch (e) { tgFallo = true; console.warn('telegram', e); }
+  catch (e) { tgFallo = true; tgError = String(e && e.message || e).slice(0, 160); console.warn('telegram', e); }
   pintarNube();
 }
 async function mostrarCodigoTelegram() {

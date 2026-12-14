@@ -38,9 +38,9 @@ async function pase(ruta, extra) {
   if (!PORTERO) throw new Error('sin portero');
   const r = await fetch(PORTERO.replace(/\/$/, '') + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ initData: await datosTelegram() }, extra || {})) });
   let d = {}; try { d = await r.json(); } catch (e) {}
-  if (!r.ok || !d.token) throw new Error(d.error || 'portero ' + r.status);
+  if (!r.ok || !d.token) throw new Error('portero ' + r.status + ': ' + (d.error || '') + (d.detalle ? ' · ' + d.detalle : ''));
   const f = await cargar();
-  await f.auth.signInWithCustomToken(f.au, d.token);
+  try { await f.auth.signInWithCustomToken(f.au, d.token); } catch (e) { throw new Error('firebase: ' + (e.code || e.message)); }
   try { localStorage.setItem('mc-tg-unido', d.vinculado ? '1' : '0'); localStorage.setItem('mc-nube', '1'); } catch (e) {}
   return d;
 }
