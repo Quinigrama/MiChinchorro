@@ -64,7 +64,7 @@ async function entrarConTelegram() {
 async function mostrarCodigoTelegram() {
   let c;
   try { aviso('Preparando el código… ⏳'); c = await window.Nube.codigoVincular(); }
-  catch (e) { return aviso('No se pudo crear el código. ¿Hay internet? 📵'); }
+  catch (e) { return aviso(/permission|insufficient/i.test((e && (e.code || e.message)) || '') ? 'No se pudo crear el código: falta la regla «vinculos» en Firestore 🔐' : 'No se pudo crear el código. ¿Hay internet? 📵 (' + ((e && (e.code || e.message)) || '') + ')'); }
   ventana(`<h2>📲 Usar tu cuenta en Telegram</h2>
     <div class="sub">1. Abre Mi Chinchorro dentro de Telegram (<b>@MiChinchorroBot</b>).<br>2. En el inicio, toca <b>«🔗 unir con mi cuenta de Google»</b>.<br>3. Escribe este código:</div>
     <div style="font-size:2.4em;font-weight:800;letter-spacing:.18em;text-align:center;margin:14px 0;color:var(--oro)">${c}</div>
