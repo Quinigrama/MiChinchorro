@@ -12,6 +12,9 @@
 //   BOT_TOKEN    → el token de @MiChinchorroBot (BotFather)
 //   FIREBASE_SA  → el archivo JSON entero de la cuenta de servicio de Firebase
 // NUNCA se ponen en GitHub ni en el chat.
+//
+// Comandos del bot (14/12/2026): abrir UNA vez https://<este-worker>/instalar en el navegador.
+// Eso le dice a Telegram que mande aquí los mensajes del chat del bot (/telegram) y pone la lista de comandos.
 
 const PROYECTO = 'michinchorro';
 const ORIGENES = ['https://quinigrama.github.io', 'http://localhost:8765'];
@@ -31,6 +34,9 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const ruta = new URL(req.url).pathname;
     if (req.method === 'GET' && ruta === '/') return responder({ ok: true, portero: 'Mi Chinchorro' });
+    // ---- El bot contesta en el chat (/start, /help, /reglas) ----
+    if (ruta === '/telegram') return mensajeBot(req, env);
+    if (req.method === 'GET' && ruta === '/instalar') return responder(await instalarBot(new URL(req.url).origin, env));
     if (req.method !== 'POST') return responder({ error: 'método' }, 405);
     try {
       const cuerpo = await req.json();
@@ -147,4 +153,64 @@ class Firestore {
     return this.llamar(ruta, { method: 'PATCH', body: JSON.stringify({ fields }) });
   }
   async borrar(ruta) { return this.llamar(ruta, { method: 'DELETE' }); }
+}
+
+/* ---------- El bot en el chat: /start, /help, /ayuda, /reglas ---------- */
+const APP = 'https://quinigrama.github.io/MiChinchorro/';
+const BOTON_JUGAR = { inline_keyboard: [[{ text: '🃏 Jugar', web_app: { url: APP } }]] };
+const TEXTO_INICIO = `🃏 <b>¡Hola! Soy Mi Chinchorro</b>, el chinchón de toda la vida con baraja española.
+
+• Juega contra la máquina (4 niveles, de Fácil a Experta).
+• O juega online con la familia con un código de mesa.
+• Gratis y sin anuncios. El dinero es de mentira 😉
+
+Pulsa <b>🃏 Jugar</b> para empezar.
+Para ver las reglas: /reglas`;
+const TEXTO_REGLAS = `📖 <b>Cómo se juega al chinchón</b>
+
+🂠 Cada uno tiene <b>7 cartas</b>. En tu turno <b>coges una</b> (del mazo o la de arriba del montón) y <b>tiras una</b>.
+
+🔗 Hay que <b>ligar</b> las cartas:
+• <b>tres o cuatro iguales</b> (tres sietes), o
+• <b>escalera</b> de tres o más del mismo palo (4, 5 y 6 de copas).
+
+✋ Cuando casi todo está ligado puedes <b>cerrar</b>: toca dos veces la carta que quieres tirar (se pone boca abajo) y arrástrala al montón.
+
+➕ Las cartas que no estén ligadas <b>suman puntos</b>. Quien pasa de <b>100</b> se apunta una <b>raya</b> (0,20 €) y se reengancha con los puntos de quien más tiene.
+
+⭐ Si cierras con todo ligado te quitas <b>10 puntos</b>. Y si haces <b>chinchón</b> (siete seguidas del mismo palo) <b>ganas la partida</b>.
+
+🏆 La partida acaba cuando solo queda una persona por debajo de 100: gana y se lleva todas las rayas 💰.
+
+💡 Las cartas ligadas llevan una raya de color debajo. En Ajustes puedes cambiar las reglas a tu gusto.`;
+
+const secretoWebhook = async env => hex(await hmac(new TextEncoder().encode('MiChinchorro-webhook'), env.BOT_TOKEN || '')).slice(0, 48);
+const apiBot = (env, metodo, datos) => fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${metodo}`, {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos)
+}).then(r => r.json());
+
+async function mensajeBot(req, env) {
+  // solo Telegram conoce el secreto (se lo dimos en /instalar)
+  if (req.method !== 'POST' || req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== await secretoWebhook(env)) return new Response('no', { status: 403 });
+  try {
+    const upd = await req.json(), m = upd.message;
+    if (m && m.chat && m.chat.type === 'private') {
+      const t = (m.text || '').trim().toLowerCase().split(/[\s@]/)[0];
+      const reglas = ['/help', '/ayuda', '/reglas', 'reglas', 'ayuda'].includes(t);
+      await apiBot(env, 'sendMessage', { chat_id: m.chat.id, text: reglas ? TEXTO_REGLAS : TEXTO_INICIO, parse_mode: 'HTML', reply_markup: BOTON_JUGAR });
+    }
+  } catch (e) {}
+  return new Response('ok');   // siempre 200 para que Telegram no repita
+}
+
+async function instalarBot(origen, env) {
+  const webhook = await apiBot(env, 'setWebhook', { url: origen + '/telegram', secret_token: await secretoWebhook(env), allowed_updates: ['message'], drop_pending_updates: true });
+  const comandos = [
+    { command: 'start', description: 'Empezar y jugar' },
+    { command: 'reglas', description: 'Cómo se juega al chinchón' },
+    { command: 'help', description: 'Ayuda y reglas' }
+  ];
+  const c1 = await apiBot(env, 'setMyCommands', { commands: comandos });
+  const c2 = await apiBot(env, 'setMyCommands', { commands: comandos, language_code: 'es' });
+  return { webhook: webhook.ok, comandos: c1.ok && c2.ok, detalle: webhook.description || '' };
 }
