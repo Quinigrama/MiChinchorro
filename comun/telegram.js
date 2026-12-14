@@ -8,7 +8,7 @@
 // Fases 2 y 3 (14/12/2026): con el «portero» (Cloudflare Worker, ver herramientas/portero.js) se entra con la cuenta de Telegram
 // y se puede unir a la cuenta de Google con un código. Si PORTERO está vacío, todo sigue como en la fase 1.
 // Dirección del portero en Cloudflare (se rellena al crearlo; vacío = sin cuenta dentro de Telegram)
-const PORTERO = '';
+const PORTERO = 'https://michinchorro-portero.quinigrama.workers.dev';
 const EN_TELEGRAM = (() => {
   try {
     if (/tgWebApp(Data|Platform|Version)=/.test(location.hash + location.search)) { sessionStorage.setItem('mc-telegram', '1'); return true; }
