@@ -466,6 +466,17 @@ function fraseFiado(saldo) {
   for (const [desde, l] of FRASES_FIADO) if (saldo < desde) lista = l;
   return lista[Math.floor(Math.random() * lista.length)];
 }
+// Con el monedero en rojo, una rival (bot) te lee la frase en voz alta, con guasa (17/12/2026). Solo con «Efectos y voces».
+const RISAS = ['¡Ja, ja, ja! ', '¡Jajaja! ', 'Ay, ay, ay… ', '¡Uy, uy, uy! ', 'Jejeje… ', ''];
+function leerFiado(frase) {
+  try {
+    if (PREF.sonido !== 2 || (typeof ONLINE !== 'undefined' && ONLINE && ONLINE.rol === 'invitado')) return;
+    const bots = G.jugadores.map((j, i) => i).filter(i => i !== YO && !G.jugadores[i].remoto);
+    if (!bots.length) return;
+    const i = bots[Math.floor(Math.random() * bots.length)], risa = RISAS[Math.floor(Math.random() * RISAS.length)];
+    setTimeout(() => hablar(G.jugadores[i].nombre, risa + frase, { tono: 1.12, ritmo: 0.92 }), 1400);   // después de las monedas
+  } catch (e) {}
+}
 function finPartida(titulo) {
   token++;
   G.terminada = true; borrarGuardada();
@@ -486,7 +497,7 @@ function finPartida(titulo) {
   if (G.bandera) h += `<div class="sub">⏱️ Sanción: una raya más (${euros(S.raya)})${G.bandera.precio ? ` y pagas <b>${euros(G.bandera.precio)}</b> a ${esc(G.jugadores[G.bandera.a].nombre)}, como en un chinchón` : ''}</div>`;
   else if (chf && G.res.finPartida) h += `<div class="sub">🎉 Chinchón: ${chf.quien === YO ? `cada una te paga <b>${euros(chf.precio)}</b> (+${euros(chf.precio * chf.pagan)})` : `pagas <b>${euros(chf.precio)}</b> a ${esc(G.jugadores[chf.quien].nombre)}`}</div>`;
   h += `<div class="sub">${neto >= 0 ? 'Ganas' : 'Pierdes'} <b>${euros(Math.abs(neto))}</b> · Monedero: <b>${euros(saldoCuenta())}</b></div>`;
-  { const fz = fraseFiado(saldoCuenta()); if (fz) h += `<div class="sub" style="color:#ffb4a6">${fz}</div>`; }
+  { const fz = fraseFiado(saldoCuenta()); if (fz) { h += `<div class="sub" style="color:#ffb4a6">${fz}</div>`; leerFiado(fz); } }
   h += G.jugadores.map(p => `<div class="fila"><div class="top"><span class="conava">${ava(p, 'peq')}${p === g ? '🏆 ' : ''}${p.nombre}</span><span class="suma">${p === g ? pts(p.puntos) + (p.rayas ? ' · ' + p.rayas + (p.rayas === 1 ? ' raya' : ' rayas') : '') : (p.rayas === 1 ? '1 raya' : p.rayas + ' rayas') + ' · ' + euros(p.rayas * S.raya)}</span></div></div>`).join('');
   if (ONLINE) {
     if (ONLINE.rol === 'anfitrion') { pubOnline([{ t: 'fin' }], { estado: 'fin' }); guardarNube(true); }

@@ -119,7 +119,7 @@ function vozDe(gen) {
   const re = gen === 'm' ? NOMBRES_M : NOMBRES_F;
   return base.find(v => re.test(v.name)) || vs.find(v => re.test(v.name)) || base[0];
 }
-function hablar(nombre, texto) {
+function hablar(nombre, texto, mod) {   // mod opcional: { tono: ×, ritmo: × } para frases con guasa
   if (PREF.sonido !== 2 || !window.speechSynthesis || document.hidden) return;
   const limpio = String(texto).replace(/[\p{Extended_Pictographic}️‍]/gu, '').replace(/\s+/g, ' ').trim();
   if (!limpio) return;
@@ -132,6 +132,7 @@ function hablar(nombre, texto) {
   const acierta = v && (gen === 'm' ? NOMBRES_M : NOMBRES_F).test(v.name);
   u.pitch = Math.max(0.1, Math.min(2, acierta ? tono : tono * (gen === 'm' ? 0.78 : 1.12)));
   u.rate = ritmo; u.volume = 0.9;
+  if (mod) { u.pitch = Math.max(0.1, Math.min(2, u.pitch * (mod.tono || 1))); u.rate = Math.max(0.5, Math.min(2, u.rate * (mod.ritmo || 1))); }
   if (speechSynthesis.speaking && speechSynthesis.pending) speechSynthesis.cancel();
   if (typeof RADIO !== 'undefined' && RADIO.sonando) { RADIO.baja = true; volRadio(); u.onend = u.onerror = () => { RADIO.baja = false; volRadio(); }; }
   speechSynthesis.speak(u);
